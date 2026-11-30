@@ -41,3 +41,15 @@ export function provisionalPg90Row(row) {
 export function isProvisionalPg90LiveMatch(match) {
   return match?.pgVolume === 90;
 }
+
+/**
+ * Gate before composing live model context or source metadata. Never treat
+ * an OCR retrieval hit as publication authorization.
+ */
+export function selectSafeLivePgMatches(matches, limit = 5) {
+  if (!Array.isArray(matches)) return [];
+  if (!Number.isSafeInteger(limit) || limit < 1) return [];
+  return matches
+    .filter(match => match && !isProvisionalPg90LiveMatch(match))
+    .slice(0, limit);
+}
