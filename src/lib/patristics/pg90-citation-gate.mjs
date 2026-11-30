@@ -36,3 +36,8 @@ export function provisionalPg90Row(row) {
     quotationPermission: 'DENY',
   };
 }
+
+/** Live retrieval has no validated, passage-level PG90 proof yet. */
+export function isProvisionalPg90LiveMatch(match) {
+  return match?.pgVolume === 90;
+}
