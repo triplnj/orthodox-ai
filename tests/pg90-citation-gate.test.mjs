@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluatePg90Citation, provisionalPg90Row, isProvisionalPg90LiveMatch } from '../src/lib/patristics/pg90-citation-gate.mjs';
+import { evaluatePg90Citation, provisionalPg90Row, isProvisionalPg90LiveMatch, selectSafeLivePgMatches } from '../src/lib/patristics/pg90-citation-gate.mjs';
 
 const pdfSha = '40511ca20f1d146d16bde0fe24724f192929cf30754e0bf920c787539220b76f';
 const verified = () => ({pdfPage:270,pgLeft:533,pgRight:534,mappingStatus:'VISUALLY_VERIFIED',visualAnchorVerified:true,quotationPermission:'ALLOW'});
@@ -32,4 +32,19 @@ test('unverified PG90 live OCR is quarantined', () => {
 test('other PG volumes continue through existing retrieval', () => {
   assert.equal(isProvisionalPg90LiveMatch({pgVolume:91,scanPage:270}),false);
   assert.equal(isProvisionalPg90LiveMatch({pgVolume:46,scanPage:13}),false);
+});
+
+test('live PG90 quarantine precedes source assembly and keeps safe volume results', () => {
+  const matches = [
+    {pgVolume:90,scanPage:270,originalText:'UNVERIFIED_PG90'},
+    {pgVolume:91,scanPage:19,originalText:'PG91'},
+    {pgVolume:46,scanPage:13,originalText:'PG46'},
+  ];
+  assert.deepEqual(selectSafeLivePgMatches(matches,2), matches.slice(1));
+  assert.deepEqual(selectSafeLivePgMatches(matches.slice(0,1),5), []);
+});
+test('live selector honors bounds and invalid input', () => {
+  assert.deepEqual(selectSafeLivePgMatches(null,5), []);
+  assert.deepEqual(selectSafeLivePgMatches([{pgVolume:91}],0), []);
+  assert.deepEqual(selectSafeLivePgMatches([{pgVolume:91}],2), [{pgVolume:91}]);
 });
