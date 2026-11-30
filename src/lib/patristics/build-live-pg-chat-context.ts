@@ -1,5 +1,5 @@
 import { diagnostic, failureCategory } from "@/lib/diagnostics";
-import { isProvisionalPg90LiveMatch } from "./pg90-citation-gate.mjs";
+import { selectSafeLivePgMatches } from "./pg90-citation-gate.mjs";
     import {
   searchPgPassages,
   type PgPassageMatch,
@@ -207,9 +207,7 @@ export async function buildLivePgChatContext(
     // until verified passage-level evidence is available. This does not
     // change other PG volumes, verified DB sources, or curated sources.
     const selected =
-      matches
-        .filter((match) => !isProvisionalPg90LiveMatch(match))
-        .slice(0, 5);
+      selectSafeLivePgMatches(matches, 5);
 
     if (selected.length === 0) {
       return null;
