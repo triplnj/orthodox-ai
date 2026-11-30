@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluatePg90Citation, provisionalPg90Row } from '../src/lib/patristics/pg90-citation-gate.mjs';
+import { evaluatePg90Citation, provisionalPg90Row, isProvisionalPg90LiveMatch } from '../src/lib/patristics/pg90-citation-gate.mjs';
 
 const pdfSha = '40511ca20f1d146d16bde0fe24724f192929cf30754e0bf920c787539220b76f';
 const verified = () => ({pdfPage:270,pgLeft:533,pgRight:534,mappingStatus:'VISUALLY_VERIFIED',visualAnchorVerified:true,quotationPermission:'ALLOW'});
@@ -25,3 +25,11 @@ test('unverified transcription blocks citations', () => assert.equal(evaluatePg9
 test('missing explicit publication approval blocks citations', () => assert.equal(evaluatePg90Citation(verified(),{...evidence(),publicationApproved:false}).reason,'PUBLICATION_NOT_APPROVED'));
 test('wrong source file blocks citations', () => assert.equal(evaluatePg90Citation(verified(),{...evidence(),sourcePdfSha256:'wrong'}).reason,'PDF_PROVENANCE_UNVERIFIED'));
 test('unknown pages block citations', () => assert.equal(evaluatePg90Citation({...verified(),pdfPage:0},evidence()).reason,'INVALID_MAPPING'));
+
+test('unverified PG90 live OCR is quarantined', () => {
+  assert.equal(isProvisionalPg90LiveMatch({pgVolume:90,scanPage:270}),true);
+});
+test('other PG volumes continue through existing retrieval', () => {
+  assert.equal(isProvisionalPg90LiveMatch({pgVolume:91,scanPage:270}),false);
+  assert.equal(isProvisionalPg90LiveMatch({pgVolume:46,scanPage:13}),false);
+});
