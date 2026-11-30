@@ -9,7 +9,7 @@ const provider = readFileSync(new URL('../src/lib/patristics/build-patristic-res
 test('live OCR context builder routes matches through the PG90 gate', () => {
   assert.match(builder,/selectSafeLivePgMatches\(matches,\s*5\)/);
   assert.match(builder,/if\s*\(selected\.length\s*===\s*0\)\s*\{\s*return null;/);
-  assert.match(builder,/uniqueSources\(\s*selected\s*\)/);
+  assert.match(builder,/uniqueSources\(\s*selected\s*,?\s*\)/);
   assert.doesNotMatch(builder,/const selected\s*=\s*matches\.slice/);
 });
 test('patristic research context consumes only the filtered live context', () => {
