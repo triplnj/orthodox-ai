@@ -9,6 +9,7 @@ on:
       - 'src/lib/patristics/pg90-citation-gate.d.mts'
       - 'src/lib/patristics/build-live-pg-chat-context.ts'
       - 'tests/pg90-citation-gate.test.mjs'
+      - 'tests/pg90-live-context-wiring.test.mjs'
       - '.github/workflows/pg90-citation-gate-ci.yml'
   pull_request:
     paths:
@@ -16,6 +17,7 @@ on:
       - 'src/lib/patristics/pg90-citation-gate.d.mts'
       - 'src/lib/patristics/build-live-pg-chat-context.ts'
       - 'tests/pg90-citation-gate.test.mjs'
+      - 'tests/pg90-live-context-wiring.test.mjs'
       - '.github/workflows/pg90-citation-gate-ci.yml'
 
 permissions:
@@ -31,4 +33,4 @@ jobs:
         with:
           node-version: '22'
       - name: Run PG90 citation and quarantine regression tests
-        run: node --test tests/pg90-citation-gate.test.mjs
+        run: node --test tests/pg90-citation-gate.test.mjs tests/pg90-live-context-wiring.test.mjs
