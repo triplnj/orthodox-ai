@@ -1,4 +1,5 @@
 import { diagnostic, failureCategory } from "@/lib/diagnostics";
+import { isProvisionalPg90LiveMatch } from "./pg90-citation-gate.mjs";
     import {
   searchPgPassages,
   type PgPassageMatch,
@@ -201,8 +202,18 @@ export async function buildLivePgChatContext(
      * касније унапредити, али
      * retrieval већ сада ради.
      */
+    // PG90 OCR passages are not independently validated and may have
+    // ambiguous PDF-to-PG column mapping. Keep them out of model context
+    // until verified passage-level evidence is available. This does not
+    // change other PG volumes, verified DB sources, or curated sources.
     const selected =
-      matches.slice(0, 5);
+      matches
+        .filter((match) => !isProvisionalPg90LiveMatch(match))
+        .slice(0, 5);
+
+    if (selected.length === 0) {
+      return null;
+    }
 
     const passages =
       selected
