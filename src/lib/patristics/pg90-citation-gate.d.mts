@@ -14,3 +14,4 @@ export function evaluatePg90Citation(entry: Pg90MappingEntry | null, evidence: P
 export function provisionalPg90Row(row: Record<string, string>):
   Pg90MappingEntry;
 export function isProvisionalPg90LiveMatch(match: { pgVolume: number } | null | undefined): boolean;
+export function selectSafeLivePgMatches<T extends {pgVolume: number}>(matches: T[] | null | undefined, limit?: number): T[];
