@@ -1,0 +1,34 @@
+name: PG90 Citation Gate CI
+
+on:
+  push:
+    branches:
+      - 'codex/pg90-citation-safety-v18'
+    paths:
+      - 'src/lib/patristics/pg90-citation-gate.mjs'
+      - 'src/lib/patristics/pg90-citation-gate.d.mts'
+      - 'src/lib/patristics/build-live-pg-chat-context.ts'
+      - 'tests/pg90-citation-gate.test.mjs'
+      - '.github/workflows/pg90-citation-gate-ci.yml'
+  pull_request:
+    paths:
+      - 'src/lib/patristics/pg90-citation-gate.mjs'
+      - 'src/lib/patristics/pg90-citation-gate.d.mts'
+      - 'src/lib/patristics/build-live-pg-chat-context.ts'
+      - 'tests/pg90-citation-gate.test.mjs'
+      - '.github/workflows/pg90-citation-gate-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  pg90-citation-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run PG90 citation and quarantine regression tests
+        run: node --test tests/pg90-citation-gate.test.mjs
