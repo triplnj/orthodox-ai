@@ -36,6 +36,13 @@ export function authorizeReviewedPg90Passage(candidate) {
     entry.originalTextSha256 === digest
   );
   if (!record) return deny('NO_APPROVED_EXACT_PASSAGE');
+  // The metadata presented to the model must match the reviewed ledger,
+  // not merely the text of another, possibly misattributed passage.
+  if (candidate.authorName !== record.authorName ||
+      !Array.isArray(candidate.candidateWorkTitles) ||
+      !candidate.candidateWorkTitles.includes(record.workTitle)) {
+    return deny('AUTHOR_WORK_MISMATCH');
+  }
   const reviewed = evaluatePg90Citation(record.pageMapping, record.reviewedEvidence);
   if (reviewed.decision !== 'ALLOW') return reviewed;
   return Object.freeze({ decision: 'ALLOW', pgReference: reviewed, workTitle: record.workTitle });
@@ -43,4 +50,19 @@ export function authorizeReviewedPg90Passage(candidate) {
 
 export function approvedPg90PassageCount() {
   return APPROVED_PG90_PASSAGES.length;
+}
+
+/**
+ * Live chat selection bound to the server-reviewed ledger. Currently zero
+ * PG90 passages are admitted. Other volumes preserve their normal order.
+ * Supplying review booleans on a search result never grants admission.
+ */
+export function selectAdmittedLivePgMatches(matches, limit = 5) {
+  if (!Array.isArray(matches)) return [];
+  if (!Number.isSafeInteger(limit) || limit < 1) return [];
+  return matches.filter(match =>
+    match && Number.isSafeInteger(match.pgVolume) &&
+    (match.pgVolume !== 90 ||
+      authorizeReviewedPg90Passage(match).decision === 'ALLOW')
+  ).slice(0, limit);
 }
