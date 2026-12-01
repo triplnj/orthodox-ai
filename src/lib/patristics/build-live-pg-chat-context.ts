@@ -1,5 +1,5 @@
 import { diagnostic, failureCategory } from "@/lib/diagnostics";
-import { selectSafeLivePgMatches } from "./pg90-citation-gate.mjs";
+import { selectAdmittedLivePgMatches, authorizeReviewedPg90Passage } from "./pg90-reviewed-admission.mjs";
     import {
   searchPgPassages,
   type PgPassageMatch,
@@ -89,14 +89,22 @@ function uniqueSources(
 
     seen.add(key);
 
+    const admitted = match.pgVolume === 90
+      ? authorizeReviewedPg90Passage(match)
+      : null;
+
+    // Use only the reviewed PG90 citation and attribution, never a guessed
+    // column from the scan-page number.
     result.push({
       authorName:
         match.authorName,
 
       workTitle:
-        match.candidateWorkTitles.length === 1
-          ? match.candidateWorkTitles[0]
-          : null,
+        admitted?.decision === "ALLOW"
+          ? admitted.workTitle
+          : match.candidateWorkTitles.length === 1
+            ? match.candidateWorkTitles[0]
+            : null,
 
       pgVolume:
         match.pgVolume,
@@ -105,7 +113,9 @@ function uniqueSources(
         match.scanPage,
 
       pgReference:
-        null,
+        admitted?.decision === "ALLOW"
+          ? `PG 90, cols. ${admitted.pgReference.pgLeft}–${admitted.pgReference.pgRight}`
+          : null,
 
       sourceUrl:
         match.sourceUrl,
@@ -123,10 +133,12 @@ function buildPassageBlock(
   match: PgPassageMatch,
   index: number,
 ) {
-  const workTitles =
-    match.candidateWorkTitles
-      .filter(Boolean)
-      .join(" / ");
+  const admission = match.pgVolume === 90
+    ? authorizeReviewedPg90Passage(match)
+    : null;
+  const workTitles = admission?.decision === "ALLOW"
+    ? admission.workTitle
+    : match.candidateWorkTitles.filter(Boolean).join(" / ");
 
   return `
 PASSAGE ${index + 1}
@@ -202,12 +214,10 @@ export async function buildLivePgChatContext(
      * касније унапредити, али
      * retrieval већ сада ради.
      */
-    // PG90 OCR passages are not independently validated and may have
-    // ambiguous PDF-to-PG column mapping. Keep them out of model context
-    // until verified passage-level evidence is available. This does not
-    // change other PG volumes, verified DB sources, or curated sources.
+    // PG90 OCR stays quarantined unless exact passage-level, independently
+    // reviewed ledger evidence authorizes it. Other PG volumes are unaffected.
     const selected =
-      selectSafeLivePgMatches(matches, 5);
+      selectAdmittedLivePgMatches(matches, 5);
 
     if (selected.length === 0) {
       return null;
