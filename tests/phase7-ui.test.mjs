@@ -268,5 +268,5 @@ test("Today landing page includes four navigable sections and does not promise l
   assert.ok(nodes(tree, node => node.props?.href === "/journal").length > 0);
   assert.ok(nodes(tree, node => node.props?.href === "/prayers").length > 0);
   assert.ok(nodes(tree, node => node.props?.href === "/scripture").length > 0);
-  assert.match(text(tree), /Ask OrthodoxAI about today/);
+  assert.ok(nodes(tree, node => node.props?.title === "Ask OrthodoxAI about today").length > 0);
 });
