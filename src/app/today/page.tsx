@@ -1,70 +1,159 @@
+import Link from "next/link";
 import { ChatBox } from "@/components/chat/ChatBox";
-import { TodayCard } from "@/components/today/TodayCard";
 import { productCopy } from "@/lib/productCopy";
+import { dailyReflectionFor, innerPeaceTopics, utcTodayLabel } from "@/lib/todayContent";
 
-const todayData = {
-  dateLabel: "Today",
-  spiritualFocus: "A simple Orthodox rhythm for the day",
-  prayer: "Lord Jesus Christ, Son of God, have mercy on me, a sinner.",
-  fasting:
-    "Check your local Orthodox calendar and parish guidance for the exact fasting rule.",
-  reflection:
-    "A small prayer rule practiced faithfully is better than a large rule abandoned quickly.",
-};
+export const dynamic = "force-dynamic";
+
+const jesusPrayer = "Lord Jesus Christ, Son of God, have mercy on me, a sinner.";
 
 export default function TodayPage() {
-  
+  const now = new Date();
+  const daily = dailyReflectionFor(now);
 
   return (
-    <main className="mx-auto max-w-6xl px-6 py-10">
-      <section>
-        <p className="text-sm font-semibold uppercase tracking-wide text-gray-500">
-          {todayData.dateLabel}
+    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+      <section aria-labelledby="today-title" className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm sm:p-10">
+        <p className="text-sm font-semibold uppercase tracking-wide text-gray-600">
+          OrthodoxAI · Daily Prayer &amp; Wisdom
         </p>
-
-        <h1 className="mt-3 text-4xl font-bold tracking-tight text-gray-950">
-          {todayData.spiritualFocus}
+        <p className="mt-2 text-sm text-gray-500">Daily edition · {utcTodayLabel(now)} (UTC)</p>
+        <h1 id="today-title" className="mt-4 max-w-3xl text-3xl font-bold leading-tight tracking-tight text-gray-950 sm:text-5xl">
+          Make room for faith in your everyday life.
         </h1>
-
-        <p className="mt-4 max-w-3xl text-base leading-7 text-gray-600">
-          Use this page as a daily starting point for prayer, fasting,
-          Scripture, and reflection.
+        <p className="mt-5 max-w-3xl text-base leading-7 text-gray-700">
+          A few quiet minutes for Orthodox prayer, a Scripture-based reflection, and one practical
+          step for the day. Start anywhere and return tomorrow for another reflection.
         </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <a href="#morning-prayer" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-gray-950 px-5 py-3 text-center text-sm font-semibold text-white hover:bg-gray-800">
+            Begin with prayer
+          </a>
+          <a href="#daily-wisdom" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-gray-300 px-5 py-3 text-center text-sm font-semibold text-gray-900 hover:bg-gray-100">
+            Read today&apos;s reflection
+          </a>
+        </div>
       </section>
 
-      <section className="mt-10 grid gap-5 md:grid-cols-3">
-        <TodayCard
-          title="Daily prayer"
-          value={todayData.prayer}
-          description="A short prayer can help establish attention, humility, and steadiness."
-        />
+      <nav aria-label="Today sections" className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          { href: "#morning-prayer", label: "Morning Prayer", hint: "Read and reflect", icon: "01" },
+          { href: "#daily-wisdom", label: "Daily Wisdom", hint: "Scripture and practice", icon: "02" },
+          { href: "#spiritual-series", label: "Spiritual Series", hint: "Seven-day preview", icon: "03" },
+          { href: "#evening-reflection", label: "Evening Reflection", hint: "End the day", icon: "04" },
+        ].map(item => (
+          <a key={item.href} href={item.href} className="flex min-w-0 items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition-colors hover:border-gray-400 hover:bg-gray-50">
+            <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-950 text-sm font-semibold text-white">{item.icon}</span>
+            <span className="min-w-0">
+              <span className="block font-semibold text-gray-950">{item.label}</span>
+              <span className="block text-xs text-gray-600">{item.hint}</span>
+            </span>
+          </a>
+        ))}
+      </nav>
 
-        <TodayCard
-          title="Fasting note"
-          value={todayData.fasting}
-          description="Fasting rules can vary by jurisdiction, parish practice, health, and pastoral guidance."
-        />
+      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        <section id="morning-prayer" aria-labelledby="morning-title" className="scroll-mt-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+          <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">01 · Morning Prayer</p>
+          <h2 id="morning-title" className="mt-3 text-2xl font-semibold text-gray-950">Begin in stillness</h2>
+          <p className="mt-3 text-sm leading-7 text-gray-700">
+            Sit or stand quietly. Begin with the sign of the cross, if it is part of your practice,
+            and offer this familiar Orthodox prayer attentively.
+          </p>
+          <blockquote className="mt-5 rounded-xl border-l-4 border-gray-800 bg-gray-50 px-5 py-4 text-lg leading-8 text-gray-950">
+            {jesusPrayer}
+          </blockquote>
+          <p className="mt-4 text-sm leading-7 text-gray-700">
+            Take a moment for gratitude and pray for those who need your care today.
+            This is a short starting point, not a replacement for your prayer rule.
+          </p>
+          <Link href="/prayers" className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold text-gray-950 underline underline-offset-4 hover:text-gray-600">
+            Open the prayer collection
+          </Link>
+        </section>
 
-        <TodayCard
-          title="Reflection"
-          value={todayData.reflection}
-          description="Consistency is often more important than intensity at the beginning."
-        />
+        <section id="daily-wisdom" aria-labelledby="wisdom-title" className="scroll-mt-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+          <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">02 · Daily Wisdom</p>
+          <h2 id="wisdom-title" className="mt-3 text-2xl font-semibold text-gray-950">{daily.title}</h2>
+          <p className="mt-3 text-sm font-medium text-gray-800">Read: {daily.scripture}</p>
+          <p className="mt-3 text-sm leading-7 text-gray-700">{daily.scripturePrompt}</p>
+          <h3 className="mt-5 text-base font-semibold text-gray-950">Reflect</h3>
+          <p className="mt-2 text-sm leading-7 text-gray-700">{daily.reflection}</p>
+          <div className="mt-5 rounded-xl bg-gray-50 p-4">
+            <p className="text-sm font-semibold text-gray-950">A small practice for today</p>
+            <p className="mt-2 text-sm leading-7 text-gray-700">{daily.practice}</p>
+          </div>
+          <p className="mt-4 text-xs leading-5 text-gray-600">
+            Original OrthodoxAI reflection on a Scripture passage, not a quotation from a Church Father.
+            Consult your Bible for the full passage.
+          </p>
+          <Link href="/scripture" className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-gray-950 underline underline-offset-4 hover:text-gray-600">
+            Explore Scripture reading
+          </Link>
+        </section>
+      </div>
+
+      <section id="spiritual-series" aria-labelledby="series-title" className="mt-6 scroll-mt-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-start">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">03 · Spiritual Series</p>
+            <h2 id="series-title" className="mt-3 text-2xl font-semibold text-gray-950">Seven Days of Inner Peace</h2>
+            <p className="mt-3 text-sm leading-7 text-gray-700">
+              A forthcoming guided series connecting prayer, Scripture, and practical reflection.
+              The first topics are outlined below. Recorded audio and videos are not available yet.
+            </p>
+          </div>
+          <span className="self-start rounded-full bg-gray-100 px-3 py-2 text-xs font-semibold text-gray-700">Series preview</span>
+        </div>
+        <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {innerPeaceTopics.map((topic, index) => (
+            <li key={topic} className="flex min-w-0 items-start gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-4">
+              <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-300 bg-white text-xs font-semibold text-gray-800">{index + 1}</span>
+              <span className="text-sm font-medium leading-6 text-gray-900">{topic}</span>
+            </li>
+          ))}
+        </ol>
       </section>
+
+      <section id="evening-reflection" aria-labelledby="evening-title" className="mt-6 scroll-mt-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+        <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">04 · Evening Reflection</p>
+        <h2 id="evening-title" className="mt-3 text-2xl font-semibold text-gray-950">End the day with gratitude</h2>
+        <p className="mt-3 max-w-3xl text-sm leading-7 text-gray-700">
+          Before rest, remember one thing for which you are thankful, one moment when you fell short,
+          and one person for whom you want to pray. Offer the day to God without turning reflection into self-punishment.
+        </p>
+        <div className="mt-5 rounded-xl bg-gray-50 p-5">
+          <p className="text-sm font-semibold text-gray-950">Tonight&apos;s journal question</p>
+          <p className="mt-2 text-base leading-7 text-gray-800">{daily.journal}</p>
+        </div>
+        <div className="mt-5 flex flex-wrap gap-4">
+          <Link href="/journal" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-gray-950 px-5 py-3 text-sm font-semibold text-white hover:bg-gray-800">
+            Open Spiritual Journal
+          </Link>
+          <Link href="/prayers" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-gray-300 px-5 py-3 text-center text-sm font-semibold text-gray-950 hover:bg-gray-100">
+            Return to prayer
+          </Link>
+        </div>
+      </section>
+
+      <aside className="mt-6 rounded-xl border border-gray-200 bg-gray-100 p-5 text-sm leading-7 text-gray-700">
+        <p className="font-semibold text-gray-900">A note about fasting and church calendars</p>
+        <p className="mt-1">
+          Today&apos;s reflection follows a seven-day editorial rotation, not a jurisdiction-specific
+          liturgical calendar. For feast days, fasting requirements, and personal prayer rules,
+          follow your parish and priest&apos;s guidance.
+        </p>
+      </aside>
 
       <section className="mt-10">
         <ChatBox
           contextKey="today"
           title="Ask OrthodoxAI about today"
-          subtitle="Ask for a simple prayer plan, Scripture reading suggestion, fasting explanation, or spiritual focus for the day."
-   
-    
+          subtitle="Ask about the Scripture passage, a prayer, a fasting question, or today&apos;s spiritual focus."
         />
       </section>
 
-      <p className="mt-8 text-xs leading-5 text-gray-500">
-        {productCopy.disclaimer}
-      </p>
+      <p className="mt-8 text-xs leading-5 text-gray-500">{productCopy.disclaimer}</p>
     </main>
   );
 }
