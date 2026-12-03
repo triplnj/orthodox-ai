@@ -237,3 +237,36 @@ test("page recovery does not expose the internal error or execute reset automati
   const tree = Page({ error: new Error("secret-stack-details"), reset() { calls++; } }); assert.equal(calls, 0); assert.doesNotMatch(text(tree), /secret-stack-details/);
   button(tree, "Try loading again").props.onClick(); assert.equal(calls, 1);
 });
+
+
+test("Today editorial cycle changes by UTC day and repeats after seven days", t => {
+  const h = harness(t);
+  const { dailyReflections, dailyReflectionFor, innerPeaceTopics, utcTodayLabel } = h.load("src/lib/todayContent.ts");
+  assert.equal(dailyReflections.length, 7);
+  assert.equal(innerPeaceTopics.length, 7);
+  const start = new Date("2026-12-03T09:00:00.000Z");
+  const first = dailyReflectionFor(start);
+  assert.equal(dailyReflectionFor(new Date("2026-12-03T23:59:59.000Z")), first);
+  assert.notEqual(dailyReflectionFor(new Date("2026-12-04T00:00:00.000Z")), first);
+  assert.equal(dailyReflectionFor(new Date("2026-12-10T09:00:00.000Z")), first);
+  assert.equal(utcTodayLabel(start), "December 3, 2026");
+  for (const day of dailyReflections) {
+    assert.ok(day.title && day.scripture && day.reflection && day.practice && day.journal);
+  }
+});
+
+test("Today landing page includes four navigable sections and does not promise live video", t => {
+  const h = harness(t);
+  const Today = h.load("src/app/today/page.tsx").default;
+  const tree = h.render(Today);
+  const ids = ["morning-prayer", "daily-wisdom", "spiritual-series", "evening-reflection"];
+  for (const id of ids) {
+    assert.equal(nodes(tree, node => node.props?.id === id).length, 1);
+    assert.ok(nodes(tree, node => node.props?.href === "#" + id).length >= 1);
+  }
+  assert.match(text(tree), /Recorded audio and videos are not available yet/);
+  assert.ok(nodes(tree, node => node.props?.href === "/journal").length > 0);
+  assert.ok(nodes(tree, node => node.props?.href === "/prayers").length > 0);
+  assert.ok(nodes(tree, node => node.props?.href === "/scripture").length > 0);
+  assert.match(text(tree), /Ask OrthodoxAI about today/);
+});
