@@ -114,6 +114,13 @@ export default async function TodayPage() {
                 OrthodoxAI's original {gospelReflection.generated ? "AI-assisted" : "editorial fallback"} reflection,
                 grounded in today's Gospel, not a quotation from the Church Fathers.
                 Scripture schedule: Pravoslavno.rs; English passage: World English Bible.
+                {scriptureReadings?.teofanSourceUrl && (
+                  <> Theological context: St. Theophan the Recluse,{" "}
+                    <a href={scriptureReadings.teofanSourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                      Thoughts for Every Day
+                    </a>. OrthodoxAI's text is an original reflection, not a translation of the commentary.
+                  </>
+                )}
               </p>
             </>
           ) : (
