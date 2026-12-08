@@ -12,6 +12,13 @@ const jesusPrayer = "Lord Jesus Christ, Son of God, have mercy on me, a sinner."
 
 export default async function TodayPage() {
   const now = new Date();
+  const formatCalendarDate = (date: Date) => new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC", month: "long", day: "numeric", year: "numeric",
+  }).format(date);
+  const gregorianDateLabel = formatCalendarDate(now);
+  const julianDateLabel = formatCalendarDate(new Date(Date.UTC(
+    now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 13,
+  )));
   const daily = dailyReflectionFor(now);
   const todayIndex = Math.floor(now.getTime() / 86400000);
   const prayer = dailyPrayers[((todayIndex % dailyPrayers.length) + dailyPrayers.length) % dailyPrayers.length];
@@ -74,7 +81,7 @@ export default async function TodayPage() {
             {prayer.text}
           </blockquote>
           <p className="mt-3 text-xs leading-5 text-gray-600">
-            {prayer.attribution} · English translation: Mainline Christian (2026), public domain (CC0).{" "}
+            {prayer.attribution} · Modern English translation for private prayer and study: Mainline Christian (2026), public domain (CC0); not an official jurisdictional liturgical translation.{" "}
             <a href={prayer.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Prayer book source</a>
           </p>
           <p className="mt-4 text-sm text-gray-700">
@@ -118,7 +125,7 @@ export default async function TodayPage() {
                 ))}
               </div>
               <p className="mt-4 text-xs leading-5 text-gray-600">
-                St. Nikolai Velimirovich · Julian date {dailyHomily.julianDate}.
+                St. Nikolai Velimirovich · Gregorian Calendar: {gregorianDateLabel} · Julian Calendar: {julianDateLabel}.
                 Translated by Marcian Sakarya, OCHRID.COM, under{" "}
                 <a href="https://creativecommons.org/licenses/by-sa/4.0/" className="underline" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.
                 {" "}<a href={dailyHomily.sourceUrl} className="underline" target="_blank" rel="noopener noreferrer">Read source</a>.
@@ -134,7 +141,7 @@ export default async function TodayPage() {
               <article className="mt-3">
                 <h3 className="text-lg font-semibold capitalize leading-7 text-gray-950">{dailyHomily.title}</h3>
                 <p className="mt-2 text-xs text-gray-600">
-                  St. Nikolai Velimirovich · Old Calendar {dailyHomily.julianDate}
+                  St. Nikolai Velimirovich · Gregorian Calendar: {gregorianDateLabel} · Julian Calendar: {julianDateLabel}
                 </p>
                 <div className="mt-4 space-y-4">
                   {dailyHomily.paragraphs.map((paragraph, index) => (
