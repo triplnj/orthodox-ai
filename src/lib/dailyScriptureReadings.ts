@@ -94,7 +94,7 @@ export function parseReadingReferences(html: string): {label: string; reference:
 export function extractTeofanCommentary(html: string): string | null {
   const $ = cheerio.load(html);
   $("script,style,nav,footer,header").remove();
-  const body = $("body").text().replace(/\\s+/g, " ");
+  const body = $("body").text().replace(/\s+/g, " ");
   const startLabel = "Свети Теофан Затворник:Мисли за сваки дан у години";
   const start = body.indexOf(startLabel);
   if (start < 0) return null;
