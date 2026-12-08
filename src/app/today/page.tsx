@@ -99,6 +99,28 @@ export default async function TodayPage() {
             Original OrthodoxAI reflection on a Scripture passage, not a quotation from a Church Father.
             Consult your Bible for the full passage.
           </p>
+          {dailyHomily && (
+            <div className="mt-7 border-t border-gray-200 pt-6">
+              <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                Daily Wisdom · St. Nikolai Velimirovich
+              </p>
+              <h3 className="mt-3 text-lg font-semibold leading-7 text-gray-950">
+                Reflection from the Prologue of Ochrid
+              </h3>
+              <div className="mt-4 space-y-4">
+                {dailyHomily.reflection.map((paragraph, index) => (
+                  <p key={index} className="whitespace-pre-line text-sm leading-7 text-gray-700">{paragraph}</p>
+                ))}
+              </div>
+              <p className="mt-4 text-xs leading-5 text-gray-600">
+                St. Nikolai Velimirovich · Julian date {dailyHomily.julianDate}.
+                Translated by Marcian Sakarya, OCHRID.COM, under{" "}
+                <a href="https://creativecommons.org/licenses/by-sa/4.0/" className="underline" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.
+                {" "}<a href={dailyHomily.sourceUrl} className="underline" target="_blank" rel="noopener noreferrer">Read source</a>.
+              </p>
+            </div>
+          )}
+
           <div className="mt-7 border-t border-gray-200 pt-6">
             <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
               Wisdom of the Desert Fathers · Daily Selection
