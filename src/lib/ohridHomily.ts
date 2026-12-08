@@ -10,6 +10,7 @@ const SOURCE = "https://raw.githubusercontent.com/ochrid-com/prologue-from-ochri
 const DAY_MS = 86400000;
 
 export type DailyHomily = {
+  reflection: string[];
   title: string;
   paragraphs: string[];
   julianDate: string;
@@ -46,15 +47,18 @@ export async function dailyOhridHomilyFor(date: Date): Promise<DailyHomily | nul
     });
     if (!response.ok) return null;
     const markdown = await response.text();
+    const reflection = markdown.match(/^## Reflection\s*\n([\s\S]*?)(?=^## |$(?![\s\S]))/m)?.[1]?.trim();
     const homily = markdown.match(/^## Homily\s*\n([\s\S]*?)(?=^## |$(?![\s\S]))/m)?.[1]?.trim();
-    if (!homily) return null;
+    if (!homily || !reflection) return null;
     const lines = homily.split(/\r?\n/);
     const heading = lines.find(line => line.startsWith("### "));
     const title = heading ? plainText(heading.replace(/^###\s*/, "")) : "Daily Homily";
     const body = lines.filter(line => !line.startsWith("### ")).join("\n");
     const paragraphs = body.split(/\n\s*\n/).map(plainText).filter(Boolean);
     if (!paragraphs.length) return null;
-    return { title, paragraphs, julianDate, sourceUrl };
+    const reflections = reflection.split(/\n\s*\n/).map(plainText).filter(Boolean);
+    if (!reflections.length) return null;
+    return { title, paragraphs, reflection: reflections, julianDate, sourceUrl };
   } catch {
     return null;
   }
