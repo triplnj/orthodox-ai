@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { ChatBox } from "@/components/chat/ChatBox";
 import { productCopy } from "@/lib/productCopy";
+import { dailyOhridHomilyFor } from "@/lib/ohridHomily";
 import { dailyReflectionFor, innerPeaceTopics, utcTodayLabel } from "@/lib/todayContent";
 
 export const dynamic = "force-dynamic";
 
 const jesusPrayer = "Lord Jesus Christ, Son of God, have mercy on me, a sinner.";
 
-export default function TodayPage() {
+export default async function TodayPage() {
   const now = new Date();
   const daily = dailyReflectionFor(now);
+  const dailyHomily = await dailyOhridHomilyFor(now);
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
@@ -87,6 +89,39 @@ export default function TodayPage() {
             Original OrthodoxAI reflection on a Scripture passage, not a quotation from a Church Father.
             Consult your Bible for the full passage.
           </p>
+          <div className="mt-7 border-t border-gray-200 pt-6">
+            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+              Daily Homily · The Prologue from Ochrid
+            </p>
+            {dailyHomily ? (
+              <article className="mt-3">
+                <h3 className="text-lg font-semibold capitalize leading-7 text-gray-950">{dailyHomily.title}</h3>
+                <p className="mt-2 text-xs text-gray-600">
+                  St. Nikolai Velimirovich · Old Calendar {dailyHomily.julianDate}
+                </p>
+                <div className="mt-4 space-y-4">
+                  {dailyHomily.paragraphs.map((paragraph, index) => (
+                    <p key={index} className="whitespace-pre-line text-sm leading-7 text-gray-700">{paragraph}</p>
+                  ))}
+                </div>
+                <p className="mt-5 text-xs leading-5 text-gray-600">
+                  The Prologue from Ochrid, translated by Marcian Sakarya,{" "}
+                  <a className="underline underline-offset-2" href="https://ochrid.com" target="_blank" rel="noopener noreferrer">OCHRID.COM</a>.
+                  {" "}Translation licensed under{" "}
+                  <a className="underline underline-offset-2" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.
+                  {" "}Text presented without editorial adaptation.{" "}
+                  <a className="underline underline-offset-2" href={dailyHomily.sourceUrl} target="_blank" rel="noopener noreferrer">View source</a>.
+                </p>
+              </article>
+            ) : (
+              <p className="mt-3 text-sm leading-6 text-gray-600">
+                Today&apos;s homily could not be loaded.{" "}
+                <a href="https://ochrid.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2">
+                  Read the Prologue at OCHRID.COM
+                </a>.
+              </p>
+            )}
+          </div>
           <Link href="/scripture" className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-gray-950 underline underline-offset-4 hover:text-gray-600">
             Explore Scripture reading
           </Link>
