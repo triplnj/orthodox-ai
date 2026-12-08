@@ -4,7 +4,8 @@ import { productCopy } from "@/lib/productCopy";
 import { dailyOhridHomilyFor } from "@/lib/ohridHomily";
 import { dailyPrayers } from "@/lib/wisdomRotation";
 import { dailyScriptureReadingsFor } from "@/lib/dailyScriptureReadings";
-import { dailyReflectionFor, innerPeaceTopics, utcTodayLabel } from "@/lib/todayContent";
+import { innerPeaceTopics, utcTodayLabel } from "@/lib/todayContent";
+import { gospelReflectionsFor } from "@/lib/gospelDailyReflection";
 
 export const dynamic = "force-dynamic";
 
@@ -19,12 +20,12 @@ export default async function TodayPage() {
   const julianDateLabel = formatCalendarDate(new Date(Date.UTC(
     now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 13,
   )));
-  const daily = dailyReflectionFor(now);
   const todayIndex = Math.floor(now.getTime() / 86400000);
   const prayer = dailyPrayers[((todayIndex % dailyPrayers.length) + dailyPrayers.length) % dailyPrayers.length];
   const [dailyHomily, scriptureReadings] = await Promise.all([
     dailyOhridHomilyFor(now), dailyScriptureReadingsFor(now),
   ]);
+  const gospelReflection = await gospelReflectionsFor(scriptureReadings);
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
@@ -98,19 +99,32 @@ export default async function TodayPage() {
 
         <section id="daily-wisdom" aria-labelledby="wisdom-title" className="scroll-mt-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">02 · Daily Wisdom</p>
-          <h2 id="wisdom-title" className="mt-3 text-2xl font-semibold text-gray-950">{daily.title}</h2>
-          <p className="mt-3 text-sm font-medium text-gray-800">Read: {daily.scripture}</p>
-          <p className="mt-3 text-sm leading-7 text-gray-700">{daily.scripturePrompt}</p>
-          <h3 className="mt-5 text-base font-semibold text-gray-950">Reflect</h3>
-          <p className="mt-2 text-sm leading-7 text-gray-700">{daily.reflection}</p>
-          <div className="mt-5 rounded-xl bg-gray-50 p-4">
-            <p className="text-sm font-semibold text-gray-950">A small practice for today</p>
-            <p className="mt-2 text-sm leading-7 text-gray-700">{daily.practice}</p>
-          </div>
-          <p className="mt-4 text-xs leading-5 text-gray-600">
-            Original OrthodoxAI reflection on a Scripture passage, not a quotation from a Church Father.
-            Consult your Bible for the full passage.
-          </p>
+          {gospelReflection ? (
+            <>
+              <h2 id="wisdom-title" className="mt-3 text-2xl font-semibold text-gray-950">{gospelReflection.wisdomTitle}</h2>
+              <p className="mt-3 text-sm font-medium text-gray-800">Read: {gospelReflection.reference}</p>
+              <p className="mt-3 text-sm leading-7 text-gray-700">{gospelReflection.wisdomIntroduction}</p>
+              <h3 className="mt-5 text-base font-semibold text-gray-950">Reflect</h3>
+              <p className="mt-2 text-sm leading-7 text-gray-700">{gospelReflection.wisdomReflection}</p>
+              <div className="mt-5 rounded-xl bg-gray-50 p-4">
+                <p className="text-sm font-semibold text-gray-950">A small practice for today</p>
+                <p className="mt-2 text-sm leading-7 text-gray-700">{gospelReflection.wisdomPractice}</p>
+              </div>
+              <p className="mt-4 text-xs leading-5 text-gray-600">
+                OrthodoxAI's original {gospelReflection.generated ? "AI-assisted" : "editorial fallback"} reflection,
+                grounded in today's Gospel, not a quotation from the Church Fathers.
+                Scripture schedule: Pravoslavno.rs; English passage: World English Bible.
+              </p>
+            </>
+          ) : (
+            <div>
+              <h2 id="wisdom-title" className="mt-3 text-2xl font-semibold text-gray-950">Today's Gospel Reflection</h2>
+              <p className="mt-3 text-sm leading-7 text-gray-600">
+                The Gospel reading is temporarily unavailable, so no interpretation has been generated.
+                You can still read today's Prologue of Ochrid reflection and homily below.
+              </p>
+            </div>
+          )}
           {dailyHomily && (
             <div className="mt-7 border-t border-gray-200 pt-6">
               <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
@@ -232,15 +246,31 @@ export default async function TodayPage() {
 
       <section id="evening-reflection" aria-labelledby="evening-title" className="mt-6 scroll-mt-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
         <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">05 · Evening Reflection</p>
-        <h2 id="evening-title" className="mt-3 text-2xl font-semibold text-gray-950">End the day with gratitude</h2>
-        <p className="mt-3 max-w-3xl text-sm leading-7 text-gray-700">
-          Before rest, remember one thing for which you are thankful, one moment when you fell short,
-          and one person for whom you want to pray. Offer the day to God without turning reflection into self-punishment.
-        </p>
-        <div className="mt-5 rounded-xl bg-gray-50 p-5">
-          <p className="text-sm font-semibold text-gray-950">Tonight&apos;s journal question</p>
-          <p className="mt-2 text-base leading-7 text-gray-800">{daily.journal}</p>
-        </div>
+        <h2 id="evening-title" className="mt-3 text-2xl font-semibold text-gray-950">
+          {gospelReflection?.eveningTitle ?? "Reflect on Today's Gospel"}
+        </h2>
+        {gospelReflection ? (
+          <>
+            <p className="mt-3 text-sm font-medium text-gray-800">
+              A reflection on {gospelReflection.reference}
+            </p>
+            <p className="mt-3 max-w-3xl text-sm leading-7 text-gray-700">
+              {gospelReflection.eveningReflection}
+            </p>
+            <div className="mt-5 rounded-xl bg-gray-50 p-5">
+              <p className="text-sm font-semibold text-gray-950">Tonight&apos;s journal question</p>
+              <p className="mt-2 text-base leading-7 text-gray-800">{gospelReflection.journalQuestion}</p>
+            </div>
+            <p className="mt-3 text-xs leading-5 text-gray-600">
+              Original OrthodoxAI {gospelReflection.generated ? "AI-assisted" : "editorial fallback"} reflection based on today's Gospel.
+              A personal journal is optional and private.
+            </p>
+          </>
+        ) : (
+          <p className="mt-3 max-w-3xl text-sm leading-7 text-gray-600">
+            An evening Gospel reflection cannot be prepared until today's reading has been retrieved.
+          </p>
+        )}
         <div className="mt-5 flex flex-wrap gap-4">
           <Link href="/journal" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-gray-950 px-5 py-3 text-sm font-semibold text-white hover:bg-gray-800">
             Open Spiritual Journal
@@ -254,7 +284,7 @@ export default async function TodayPage() {
       <aside className="mt-6 rounded-xl border border-gray-200 bg-gray-100 p-5 text-sm leading-7 text-gray-700">
         <p className="font-semibold text-gray-900">A note about fasting and church calendars</p>
         <p className="mt-1">
-          The original OrthodoxAI reflection and prayer selection follow an editorial rotation; Scripture readings use the dated Pravoslavno.rs schedule, not a jurisdiction-specific
+          The prayer selection follows an editorial rotation. Daily Wisdom and Evening Reflection share the Gospel retrieved from the dated Pravoslavno.rs schedule, not a jurisdiction-specific
           liturgical calendar. For feast days, fasting requirements, and personal prayer rules,
           follow your parish and priest&apos;s guidance.
         </p>
