@@ -65,7 +65,7 @@ async function generateForDay(day: string, reference: string, passage: string, t
         },
         {
           role: "user",
-          content: `Date (UTC): ${day}\nToday's Gospel: ${reference}\nWorld English Bible passage:\n${passage.slice(0, 12000)}`,
+          content: `Date (UTC): ${day}\nToday's Gospel: ${reference}\nWorld English Bible passage:\n${passage.slice(0, 12000)}\n\n${theophan ? `St. Theophan the Recluse, Thoughts for Every Day (Serbian translation used only for contextual guidance):\n${theophan.slice(0, 6000)}` : 'No verified Theophan commentary available.'}`,
         },
       ],
     });
