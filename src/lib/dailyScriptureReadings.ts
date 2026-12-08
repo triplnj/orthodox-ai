@@ -4,7 +4,7 @@ import * as cheerio from "cheerio";
  * Scripture schedule: pravoslavno.rs/citanja/YYYY-MM-DD.
  * English passage: public-domain World English Bible via bible-api.com.
  * Do not reproduce or machine-translate the source's Serbian Bible text.
- * Reading schedule may vary by jurisdiction and local parish.
+ * Reading schedule may vary by jurisdiction and local parish.\n * Day boundary uses UTC, matching the rest of OrthodoxAI Today.
  */
 export type DailyReading = {
   label: string;
@@ -58,7 +58,7 @@ function expandReferences(book: string, raw: string): string[] {
 
 function civilDate(date: Date): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Belgrade", year: "numeric", month: "2-digit", day: "2-digit",
+    timeZone: "UTC", year: "numeric", month: "2-digit", day: "2-digit",
   }).formatToParts(date);
   const get = (type: string) => parts.find(p => p.type === type)?.value ?? "";
   return `${get("year")}-${get("month")}-${get("day")}`;
