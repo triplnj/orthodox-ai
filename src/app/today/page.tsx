@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChatBox } from "@/components/chat/ChatBox";
 import { productCopy } from "@/lib/productCopy";
 import { dailyOhridHomilyFor } from "@/lib/ohridHomily";
+import { dailyWisdomFor } from "@/lib/wisdomRotation";
 import { dailyReflectionFor, innerPeaceTopics, utcTodayLabel } from "@/lib/todayContent";
 
 export const dynamic = "force-dynamic";
@@ -11,6 +12,7 @@ const jesusPrayer = "Lord Jesus Christ, Son of God, have mercy on me, a sinner."
 export default async function TodayPage() {
   const now = new Date();
   const daily = dailyReflectionFor(now);
+  const { prayer, wisdom } = dailyWisdomFor(now);
   const dailyHomily = await dailyOhridHomilyFor(now);
 
   return (
@@ -59,12 +61,20 @@ export default async function TodayPage() {
           <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">01 · Morning Prayer</p>
           <h2 id="morning-title" className="mt-3 text-2xl font-semibold text-gray-950">Begin in stillness</h2>
           <p className="mt-3 text-sm leading-7 text-gray-700">
-            Sit or stand quietly. Begin with the sign of the cross, if it is part of your practice,
-            and offer this familiar Orthodox prayer attentively.
+            A prayer from the Orthodox tradition is selected each day for attentive reading.
+            This selection is not a replacement for your regular morning and evening prayers.
           </p>
-          <blockquote className="mt-5 rounded-xl border-l-4 border-gray-800 bg-gray-50 px-5 py-4 text-lg leading-8 text-gray-950">
-            {jesusPrayer}
+          <h3 className="mt-5 text-base font-semibold text-gray-950">{prayer.title}</h3>
+          <blockquote className="mt-3 rounded-xl border-l-4 border-gray-800 bg-gray-50 px-5 py-4 text-lg leading-8 text-gray-950">
+            {prayer.text}
           </blockquote>
+          <p className="mt-3 text-xs leading-5 text-gray-600">
+            {prayer.attribution} · English translation: Mainline Christian (2026), public domain (CC0).{" "}
+            <a href={prayer.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Prayer book source</a>
+          </p>
+          <p className="mt-4 text-sm text-gray-700">
+            You may also offer the Jesus Prayer: <span className="italic">{jesusPrayer}</span>
+          </p>
           <p className="mt-4 text-sm leading-7 text-gray-700">
             Take a moment for gratitude and pray for those who need your care today.
             This is a short starting point, not a replacement for your prayer rule.
@@ -89,6 +99,23 @@ export default async function TodayPage() {
             Original OrthodoxAI reflection on a Scripture passage, not a quotation from a Church Father.
             Consult your Bible for the full passage.
           </p>
+          <div className="mt-7 border-t border-gray-200 pt-6">
+            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+              Wisdom of the Desert Fathers · Daily Selection
+            </p>
+            <h3 className="mt-3 text-lg font-semibold leading-7 text-gray-950">{wisdom.title}</h3>
+            <p className="mt-2 text-xs text-gray-600">{wisdom.author} · {wisdom.reference}</p>
+            <p className="mt-4 text-sm leading-7 text-gray-700">{wisdom.teaching}</p>
+            <div className="mt-4 rounded-xl bg-gray-50 p-4">
+              <p className="text-sm font-semibold text-gray-950">Put it into practice</p>
+              <p className="mt-2 text-sm leading-6 text-gray-700">{wisdom.practice}</p>
+            </div>
+            <p className="mt-4 text-xs leading-5 text-gray-600">
+              Original OrthodoxAI summary, not a direct quotation. Source: E. A. Wallis Budge (1907), public-domain translation of The Paradise of the Holy Fathers.{" "}
+              <a href={wisdom.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Read the original saying</a>.
+            </p>
+          </div>
+
           <div className="mt-7 border-t border-gray-200 pt-6">
             <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
               Daily Homily · The Prologue from Ochrid
