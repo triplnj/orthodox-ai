@@ -34,7 +34,7 @@ function safeFallback(reference: string): GospelDailyReflection {
   };
 }
 
-async function generateForDay(day: string, reference: string, passage: string): Promise<GospelDailyReflection> {
+async function generateForDay(day: string, reference: string, passage: string, theophan: string): Promise<GospelDailyReflection> {
   const fallback = safeFallback(reference);
   try {
     const completion = await getOpenAI().chat.completions.create({
@@ -50,7 +50,9 @@ async function generateForDay(day: string, reference: string, passage: string): 
             "Return ONLY one valid JSON object with exactly these seven string fields:",
             "wisdomTitle, wisdomIntroduction, wisdomReflection, wisdomPractice, eveningTitle, eveningReflection, journalQuestion.",
             "Use straightforward, natural English for an Orthodox Christian audience.",
-            "Use ONLY the provided Gospel passage. Do not introduce additional events, Bible verses, saints, patristic attributions, fictional quotes, or fabricated references.",
+            "Use the provided Gospel passage as primary evidence. If supplied, use St. Theophan the Recluse\u0027s dated commentary as secondary guidance, never as a source of direct English quotes.",
+            "Do not introduce additional events, Bible verses, saints, fictional quotes, or fabricated references.",
+            "Do not invent St. Theophan\u0027s ideas, and do not claim his support for a point unless his commentary directly supports it.",
             "Be faithful to the literal narrative and do not imply that a reader's faith or spirituality can be scored.",
             "Never present your reflections as direct quotations from Scripture or the Church Fathers.",
             "Focus the morning text on understanding the Gospel and one small realistic action today.",
@@ -102,5 +104,5 @@ export async function gospelReflectionsFor(
     reading.label === "Gospel" && reading.englishText?.trim(),
   );
   if (!readings || !gospel?.englishText) return null;
-  return cachedDailyDraft(readings.date, gospel.reference, gospel.englishText);
+  return cachedDailyDraft(readings.date, gospel.reference, gospel.englishText, readings.teofanContext ?? "");
 }
