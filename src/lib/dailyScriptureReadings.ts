@@ -11,7 +11,7 @@ export type DailyReading = {
   reference: string;
   englishText: string | null;
 };
-export type DailyReadings = { sourceUrl: string; readings: DailyReading[]; date: string };
+export type DailyReadings = { sourceUrl: string; readings: DailyReading[]; date: string; teofanContext?: string; teofanSourceUrl?: string };
 
 const BOOKS: { pattern: RegExp; name: string }[] = [
   { pattern: /(?:Прва|1\.)\s+Посланица[^\n]{0,75}Тимотеју/i, name: "1 Timothy" },
@@ -85,6 +85,40 @@ export function parseReadingReferences(html: string): {label: string; reference:
   return readings.slice(0, 12);
 }
 
+/**
+ * Optional secondary source: St. Theophan the Recluse, "Thoughts for Every Day".
+ * Use only as model-side source context; do NOT republish the modern Serbian
+ * translation or claim OrthodoxAI's English reflection is his direct wording.
+ * If the source page changes structure, fail closed.
+ */
+export function extractTeofanCommentary(html: string): string | null {
+  const $ = cheerio.load(html);
+  $("script,style,nav,footer,header").remove();
+  const body = $("body").text().replace(/\\s+/g, " ");
+  const startLabel = "Свети Теофан Затворник:Мисли за сваки дан у години";
+  const start = body.indexOf(startLabel);
+  if (start < 0) return null;
+  const from = start + startLabel.length;
+  const ending = ["Повратак на Свето писмо", "Охридски пролог", "© Микро књига"];
+  const possibleEnds = ending.map(label => body.indexOf(label, from)).filter(pos => pos >= from);
+  const end = possibleEnds.length ? Math.min(...possibleEnds) : -1;
+  if (end < 0) return null;
+  const commentary = body.slice(from, end).trim();
+  if (commentary.length < 100 || commentary.length > 9000) return null;
+  return commentary.slice(0, 6000);
+}
+
+async function fetchTheophanContext(dateUrl: string): Promise<string | null> {
+  try {
+    const response = await fetch(`${dateUrl}?teofan=1`, {
+      next: { revalidate: 86400 },
+      signal: AbortSignal.timeout(7000),
+    });
+    if (!response.ok) return null;
+    return extractTeofanCommentary(await response.text());
+  } catch { return null; }
+}
+
 async function fetchEnglishText(reference: string): Promise<string | null> {
   try {
     const url = `https://bible-api.com/${encodeURIComponent(reference)}?translation=web`;
@@ -115,6 +149,9 @@ export async function dailyScriptureReadingsFor(date: Date): Promise<DailyReadin
     const readings = await Promise.all(refs.map(async r => ({
       ...r, englishText: await fetchEnglishText(r.reference),
     })));
-    return { sourceUrl, date: day, readings };
+    const teofanContext = await fetchTheophanContext(sourceUrl);
+    return { sourceUrl, date: day, readings,
+      ...(teofanContext ? { teofanContext, teofanSourceUrl: `${sourceUrl}?teofan=1#teofan` } : {}),
+    };
   } catch { return null; }
 }
