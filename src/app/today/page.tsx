@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ChatBox } from "@/components/chat/ChatBox";
 import { productCopy } from "@/lib/productCopy";
 import { dailyOhridHomilyFor } from "@/lib/ohridHomily";
-import { dailyWisdomFor } from "@/lib/wisdomRotation";
+import { dailyPrayers } from "@/lib/wisdomRotation";
+import { dailyScriptureReadingsFor } from "@/lib/dailyScriptureReadings";
 import { dailyReflectionFor, innerPeaceTopics, utcTodayLabel } from "@/lib/todayContent";
 
 export const dynamic = "force-dynamic";
@@ -12,8 +13,11 @@ const jesusPrayer = "Lord Jesus Christ, Son of God, have mercy on me, a sinner."
 export default async function TodayPage() {
   const now = new Date();
   const daily = dailyReflectionFor(now);
-  const { prayer, wisdom } = dailyWisdomFor(now);
-  const dailyHomily = await dailyOhridHomilyFor(now);
+  const todayIndex = Math.floor(now.getTime() / 86400000);
+  const prayer = dailyPrayers[((todayIndex % dailyPrayers.length) + dailyPrayers.length) % dailyPrayers.length];
+  const [dailyHomily, scriptureReadings] = await Promise.all([
+    dailyOhridHomilyFor(now), dailyScriptureReadingsFor(now),
+  ]);
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
@@ -39,12 +43,13 @@ export default async function TodayPage() {
         </div>
       </section>
 
-      <nav aria-label="Today sections" className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <nav aria-label="Today sections" className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {[
           { href: "#morning-prayer", label: "Morning Prayer", hint: "Read and reflect", icon: "01" },
           { href: "#daily-wisdom", label: "Daily Wisdom", hint: "Scripture and practice", icon: "02" },
-          { href: "#spiritual-series", label: "Spiritual Series", hint: "Seven-day preview", icon: "03" },
-          { href: "#evening-reflection", label: "Evening Reflection", hint: "End the day", icon: "04" },
+          { href: "#scripture-readings", label: "Daily Readings", hint: "Epistle and Gospel", icon: "03" },
+          { href: "#spiritual-series", label: "Spiritual Series", hint: "Seven-day preview", icon: "04" },
+          { href: "#evening-reflection", label: "Evening Reflection", hint: "End the day", icon: "05" },
         ].map(item => (
           <a key={item.href} href={item.href} className="flex min-w-0 items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition-colors hover:border-gray-400 hover:bg-gray-50">
             <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-950 text-sm font-semibold text-white">{item.icon}</span>
@@ -123,23 +128,6 @@ export default async function TodayPage() {
 
           <div className="mt-7 border-t border-gray-200 pt-6">
             <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-              Wisdom of the Desert Fathers · Daily Selection
-            </p>
-            <h3 className="mt-3 text-lg font-semibold leading-7 text-gray-950">{wisdom.title}</h3>
-            <p className="mt-2 text-xs text-gray-600">{wisdom.author} · {wisdom.reference}</p>
-            <p className="mt-4 text-sm leading-7 text-gray-700">{wisdom.teaching}</p>
-            <div className="mt-4 rounded-xl bg-gray-50 p-4">
-              <p className="text-sm font-semibold text-gray-950">Put it into practice</p>
-              <p className="mt-2 text-sm leading-6 text-gray-700">{wisdom.practice}</p>
-            </div>
-            <p className="mt-4 text-xs leading-5 text-gray-600">
-              Original OrthodoxAI summary, not a direct quotation. Source: E. A. Wallis Budge (1907), public-domain translation of The Paradise of the Holy Fathers.{" "}
-              <a href={wisdom.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Read the original saying</a>.
-            </p>
-          </div>
-
-          <div className="mt-7 border-t border-gray-200 pt-6">
-            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
               Daily Homily · The Prologue from Ochrid
             </p>
             {dailyHomily ? (
@@ -177,10 +165,46 @@ export default async function TodayPage() {
         </section>
       </div>
 
+      <section id="scripture-readings" aria-labelledby="scripture-readings-title" className="mt-6 scroll-mt-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+        <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">03 · Daily Scripture Readings</p>
+        <h2 id="scripture-readings-title" className="mt-3 text-2xl font-semibold text-gray-950">Today's Epistle and Gospel</h2>
+        <p className="mt-3 text-sm leading-7 text-gray-700">
+          The daily Orthodox reading references are obtained from Pravoslavno.rs and matched to the
+          public-domain World English Bible. Scripture selection may vary between Church calendars.
+        </p>
+        {scriptureReadings && scriptureReadings.readings.length ? (
+          <div className="mt-6 space-y-5">
+            {scriptureReadings.readings.map((reading, index) => (
+              <article key={`${reading.reference}-${index}`} className="rounded-xl border border-gray-200 bg-gray-50 p-5">
+                <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{reading.label}</p>
+                <h3 className="mt-2 text-lg font-semibold text-gray-950">{reading.reference}</h3>
+                {reading.englishText ? (
+                  <p className="mt-3 whitespace-pre-line text-sm leading-7 text-gray-800">{reading.englishText}</p>
+                ) : (
+                  <p className="mt-3 text-sm leading-6 text-gray-600">
+                    English text is temporarily unavailable. Follow the source link for today's assigned reading.
+                  </p>
+                )}
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-5 text-sm leading-7 text-gray-600">
+            Today's reading references are temporarily unavailable. Consult the original daily reading schedule.
+          </p>
+        )}
+        <p className="mt-5 text-xs leading-6 text-gray-600">
+          Daily reading schedule:{" "}
+          <a href={scriptureReadings?.sourceUrl ?? "https://www.pravoslavno.rs/citanja"} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Pravoslavno.rs</a>.
+          {" "}English Scripture: World English Bible (public domain), via bible-api.com.
+          OrthodoxAI provides a corresponding English Bible edition, not a machine translation of the Serbian page.
+        </p>
+      </section>
+
       <section id="spiritual-series" aria-labelledby="series-title" className="mt-6 scroll-mt-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-start">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">03 · Spiritual Series</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">04 · Spiritual Series</p>
             <h2 id="series-title" className="mt-3 text-2xl font-semibold text-gray-950">Seven Days of Inner Peace</h2>
             <p className="mt-3 text-sm leading-7 text-gray-700">
               A forthcoming guided series connecting prayer, Scripture, and practical reflection.
@@ -200,7 +224,7 @@ export default async function TodayPage() {
       </section>
 
       <section id="evening-reflection" aria-labelledby="evening-title" className="mt-6 scroll-mt-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-        <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">04 · Evening Reflection</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">05 · Evening Reflection</p>
         <h2 id="evening-title" className="mt-3 text-2xl font-semibold text-gray-950">End the day with gratitude</h2>
         <p className="mt-3 max-w-3xl text-sm leading-7 text-gray-700">
           Before rest, remember one thing for which you are thankful, one moment when you fell short,
@@ -223,7 +247,7 @@ export default async function TodayPage() {
       <aside className="mt-6 rounded-xl border border-gray-200 bg-gray-100 p-5 text-sm leading-7 text-gray-700">
         <p className="font-semibold text-gray-900">A note about fasting and church calendars</p>
         <p className="mt-1">
-          Today&apos;s reflection follows a seven-day editorial rotation, not a jurisdiction-specific
+          The original OrthodoxAI reflection and prayer selection follow an editorial rotation; Scripture readings use the dated Pravoslavno.rs schedule, not a jurisdiction-specific
           liturgical calendar. For feast days, fasting requirements, and personal prayer rules,
           follow your parish and priest&apos;s guidance.
         </p>
