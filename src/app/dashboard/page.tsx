@@ -305,6 +305,9 @@ function DashboardContent() {
           </div>
         </section>
 
+        {user.adminAccess && (
+          <div className="mt-6"><Link href="/admin/analytics" className="inline-flex rounded-lg border border-white/40 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">View 30-day activation analytics</Link></div>
+        )}
         <section className="mt-10 grid gap-5 md:grid-cols-3">
           <div className="rounded-2xl border border-gray-200 bg-white p-6 text-gray-950 shadow-sm">
             <p className="text-sm font-semibold uppercase tracking-wide text-gray-500">

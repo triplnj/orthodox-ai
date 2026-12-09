@@ -4,6 +4,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { productCopy } from "@/lib/productCopy";
 import { Footer } from "@/components/layout/Footer";
 import { ActivationSurvey } from "@/components/dashboard/ActivationSurvey";
+import { ActivityTracker } from "@/components/analytics/ActivityTracker";
 
 export const metadata: Metadata = {
   title: "OrthodoxAI",
@@ -22,6 +23,7 @@ export default function RootLayout({
     <a href="#main-content" className="skip-link">Skip to content</a>
     <Navbar />
     <ActivationSurvey />
+    <ActivityTracker />
 
     <div id="main-content" tabIndex={-1} className="flex-1">{children}</div>
 
