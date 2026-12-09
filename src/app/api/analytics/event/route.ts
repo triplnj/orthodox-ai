@@ -12,8 +12,14 @@ export async function POST(request: Request) {
   // Accept only same-origin browser events; do not accept user IDs or free text.
   const origin = request.headers.get("origin");
   const host = request.headers.get("host");
-  if (!origin || !host || new URL(origin).host !== host ||
-      !["https:", "http:"].includes(new URL(origin).protocol)) {
+  let validOrigin = false;
+  try {
+    if (origin && host) {
+      const originUrl = new URL(origin);
+      validOrigin = originUrl.host === host && ["https:", "http:"].includes(originUrl.protocol);
+    }
+  } catch { validOrigin = false; }
+  if (!validOrigin) {
     return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
   }
   const type = request.headers.get("content-type") ?? "";
@@ -23,6 +29,9 @@ export async function POST(request: Request) {
   const user = await getSessionUser();
   if (!user) return new NextResponse(null, { status: 204 });
 
+  if (request.headers.get("sec-fetch-site") === "cross-site") {
+    return NextResponse.json({ error: "Cross-site event denied" }, { status: 403 });
+  }
   let body: unknown;
   try {
     if (Number(request.headers.get("content-length") ?? 0) > 512) throw new Error("too long");
