@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { ensurePaddleLive } from "./PaddleLiveBridge";
+import { recordCheckoutIntent } from "@/components/analytics/ActivityTracker";
 
 type CheckoutButtonProps = {
   children?: React.ReactNode;
@@ -20,6 +21,7 @@ export function CheckoutButton({
   async function handleCheckout() {
     if (pending.current) return;
     pending.current = true;
+    recordCheckoutIntent();
     setIsLoading(true);
     setError(null);
     setEmailVerificationRequired(false);
