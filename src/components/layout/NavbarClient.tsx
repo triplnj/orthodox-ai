@@ -45,6 +45,10 @@ const primaryNavItems = [
     label: "Scripture",
   },
   {
+    href: "/inner-life",
+    label: "The Inner Life",
+  },
+  {
     href: "/blog",
     label: "Blog",
   },
