@@ -33,7 +33,9 @@ async function audioResponse(request: Request, slug: string, head = false) {
     end = Math.min(end, total - 1, start + AUDIO_CHUNK_BYTES - 1);
     partial = true;
   }
-  const responseHeaders = { ...headers, "Content-Length": String(end - start + 1),
+  const responseHeaders = { ...headers,
+    ...(episode.status !== "PUBLISHED" ? { "Cache-Control": "private, no-store" } : {}),
+    "Content-Length": String(end - start + 1),
     ...(partial ? { "Content-Range": `bytes ${start}-${end}/${total}` } : {}) };
   if (head) return new Response(null, { status: partial ? 206 : 200, headers: responseHeaders });
   const first = Math.floor(start / AUDIO_CHUNK_BYTES);
