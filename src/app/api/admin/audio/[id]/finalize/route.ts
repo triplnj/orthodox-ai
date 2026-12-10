@@ -1,3 +1,4 @@
+import { isSameOriginRequest } from "@/lib/audioPilot";
 import { NextResponse } from "next/server";
 import { getBlogAdminUser } from "@/lib/blogAdmin";
 import { prisma } from "@/lib/prisma";
@@ -5,6 +6,7 @@ import { AUDIO_CHUNK_BYTES, MAX_AUDIO_BYTES, MAX_AUDIO_CHUNKS } from "@/lib/audi
 
 export async function POST(request: Request, ctx: { params: Promise<{ id: string }> }) {
   if (!(await getBlogAdminUser())) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!isSameOriginRequest(request)) return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
   const { id } = await ctx.params;
   const episode = await prisma.audioEpisode.findUnique({ where: { id }, select: { status: true } });
   if (!episode || episode.status !== "DRAFT") return NextResponse.json({ error: "Episode is not editable" }, { status: 409 });
