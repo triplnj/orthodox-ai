@@ -548,3 +548,32 @@ model LibraryReview {
   work       LibraryWork @relation(fields: [workId], references: [id], onDelete: Cascade)
   @@index([workId, createdAt])
 }
+
+
+model AudioEpisode {
+  id              String        @id @default(cuid())
+  slug            String        @unique
+  episodeNumber   Int           @unique
+  title           String
+  description     String
+  scripture       String
+  practice        String
+  eveningQuestion String
+  status          String        @default("DRAFT")
+  byteLength      Int           @default(0)
+  chunkCount      Int           @default(0)
+  durationSeconds Int?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  publishedAt     DateTime?
+  chunks          AudioChunk[]
+  @@index([status, publishedAt])
+}
+
+model AudioChunk {
+  episodeId String
+  index     Int
+  data      Bytes
+  episode   AudioEpisode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  @@id([episodeId, index])
+}

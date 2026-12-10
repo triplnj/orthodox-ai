@@ -273,6 +273,7 @@ export default async function TodayPage() {
           </div>
           <span className="self-start rounded-full bg-gray-100 px-3 py-2 text-xs font-semibold text-gray-700">Series preview</span>
         </div>
+        <Link href="/inner-life" className="mt-5 inline-flex rounded-lg bg-gray-950 px-5 py-3 text-sm font-semibold text-white hover:bg-gray-800">Listen to The Inner Life</Link>
         <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {innerPeaceTopics.map((topic, index) => (
             <li key={topic} className="flex min-w-0 items-start gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-4">
