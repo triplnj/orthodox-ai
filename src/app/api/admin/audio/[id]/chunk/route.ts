@@ -1,3 +1,4 @@
+import { isSameOriginRequest } from "@/lib/audioPilot";
 import { NextResponse } from "next/server";
 import { getBlogAdminUser } from "@/lib/blogAdmin";
 import { prisma } from "@/lib/prisma";
@@ -5,6 +6,7 @@ import { AUDIO_CHUNK_BYTES, MAX_AUDIO_CHUNKS } from "@/lib/audioPilot";
 
 export async function PUT(request: Request, ctx: { params: Promise<{ id: string }> }) {
   if (!(await getBlogAdminUser())) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!isSameOriginRequest(request)) return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
   const { id } = await ctx.params;
   const index = Number(request.headers.get("x-audio-chunk"));
   if (!Number.isInteger(index) || index < 0 || index >= MAX_AUDIO_CHUNKS) {
