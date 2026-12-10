@@ -22,3 +22,13 @@ export function validEpisodeMetadata(body: unknown) {
     eveningQuestion: String(data.eveningQuestion).trim(),
   };
 }
+
+export function isSameOriginRequest(request: Request): boolean {
+  try {
+    const origin = request.headers.get("origin");
+    const host = request.headers.get("host");
+    if (!origin || !host || request.headers.get("sec-fetch-site") === "cross-site") return false;
+    const url = new URL(origin);
+    return (url.protocol === "https:" || url.protocol === "http:") && url.host === host;
+  } catch { return false; }
+}
