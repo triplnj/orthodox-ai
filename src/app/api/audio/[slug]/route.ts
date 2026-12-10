@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { AUDIO_CHUNK_BYTES } from "@/lib/audioPilot";
+import { getBlogAdminUser } from "@/lib/blogAdmin";
 
 const headers = {
   "Content-Type": "audio/mpeg",
@@ -11,7 +12,7 @@ const headers = {
 async function audioResponse(request: Request, slug: string, head = false) {
   const episode = await prisma.audioEpisode.findUnique({ where: { slug },
     select: { id: true, status: true, byteLength: true, chunkCount: true } });
-  if (!episode || episode.status !== "PUBLISHED" || episode.byteLength <= 0)
+  if (!episode || episode.byteLength <= 0 || (episode.status !== "PUBLISHED" && !(await getBlogAdminUser())))
     return new Response("Not found", { status: 404 });
   const total = episode.byteLength;
   const range = request.headers.get("range");
