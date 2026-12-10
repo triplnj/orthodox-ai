@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getBlogAdminUser } from "@/lib/blogAdmin";
 import { prisma } from "@/lib/prisma";
 import { AudioEpisodeUploader } from "@/components/audio/AudioEpisodeUploader";
+import { AudioPublishToggle } from "@/components/audio/AudioPublishToggle";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Inner Life Audio Admin | OrthodoxAI" };
@@ -23,7 +24,8 @@ export default async function AdminAudioPage() {
         {episodes.map(e => <div key={e.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
           <div><p className="font-semibold">{String(e.episodeNumber).padStart(2, "0")} · {e.title}</p>
             <p className="mt-1 text-xs text-gray-600">{e.status} · {(e.byteLength / 1048576).toFixed(1)} MiB</p></div>
-          <Link className="text-sm font-semibold underline" href={`/inner-life/${e.slug}`}>View</Link>
+          <div className="flex items-center gap-4"><AudioPublishToggle id={e.id} published={e.status === "PUBLISHED"} />
+            <Link className="text-sm font-semibold underline" href={`/inner-life/${e.slug}`}>Preview</Link></div>
         </div>)}
       </div>
     </section>
