@@ -73,6 +73,7 @@ export function NavbarClient({ user, isPro }: NavbarClientProps) {
           {user ? <><Link href="/account" className="max-w-48 truncate text-sm text-gray-600">{user.email} | {user.adminAccess ? "Admin" : isPro ? "Pro" : "Free"}</Link><LogoutButton /></>
             : <><Link className="px-3 py-3 text-sm" href="/login">Sign in</Link><Link className="rounded-lg bg-gray-950 px-4 py-3 text-sm text-white" href="/register">Register</Link></>}
           {!isPro && <Link className="rounded-lg bg-gray-950 px-4 py-3 text-sm text-white" href="/pricing">Full Access</Link>}
+          {user?.adminAccess && <Link href="/admin/audio" className="rounded-lg border border-gray-300 px-3 py-3 text-sm font-semibold text-gray-950">Audio Admin</Link>}
         </div>
         <button ref={toggle} type="button" aria-expanded={isOpen} aria-controls="mobile-navigation"
           aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
