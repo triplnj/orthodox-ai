@@ -1,3 +1,4 @@
+import { isSameOriginRequest } from "@/lib/audioPilot";
 import { NextResponse } from "next/server";
 import { getBlogAdminUser } from "@/lib/blogAdmin";
 import { prisma } from "@/lib/prisma";
@@ -5,6 +6,7 @@ import { validEpisodeMetadata } from "@/lib/audioPilot";
 
 export async function POST(request: Request) {
   if (!(await getBlogAdminUser())) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!isSameOriginRequest(request)) return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
   if (Number(request.headers.get("content-length") ?? 0) > 12000) {
     return NextResponse.json({ error: "Metadata too large" }, { status: 413 });
   }
