@@ -15,9 +15,9 @@ const faqs = [
       "After registration and email verification, the Free plan includes 3 AI questions total. These questions do not renew daily. Other available free content remains accessible.",
   },
   {
-    question: "What does Pro unlock?",
+    question: "What does Full Access unlock?",
     answer:
-      `Pro unlocks ${FULL_ACCESS_DAILY_CHAT_LIMIT} questions per day, personal prayer plans, Scripture reading plans, a spiritual journal, deeper explanations, conversation history, and future PDF export.`,
+      `Full Access unlocks ${FULL_ACCESS_DAILY_CHAT_LIMIT} questions per day, personal prayer plans, Scripture reading plans, a spiritual journal, deeper explanations, conversation history, and future PDF export.`,
   },
   {
     question: "Can I use this for serious personal spiritual issues?",
@@ -32,7 +32,7 @@ export default function PricingPage() {
       <PaddleLivePaymentLinkBootstrap />
       <section className="mx-auto max-w-3xl text-center">
         <p className="text-sm font-semibold uppercase tracking-wide text-gray-500">
-          Pricing · Early supporter membership
+          Founding Member · Introductory membership
         </p>
 
         <h1 className="mt-3 text-4xl font-bold tracking-tight text-gray-950 sm:text-5xl">
