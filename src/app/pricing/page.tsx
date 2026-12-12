@@ -32,11 +32,11 @@ export default function PricingPage() {
       <PaddleLivePaymentLinkBootstrap />
       <section className="mx-auto max-w-3xl text-center">
         <p className="text-sm font-semibold uppercase tracking-wide text-gray-500">
-          Pricing
+          Pricing · Early supporter membership
         </p>
 
         <h1 className="mt-3 text-4xl font-bold tracking-tight text-gray-950 sm:text-5xl">
-          Start free. Upgrade when OrthodoxAI becomes part of your daily rhythm.
+          Become an early supporter of OrthodoxAI.
         </h1>
 
         <p className="mt-5 text-base leading-7 text-gray-600">
@@ -49,8 +49,14 @@ export default function PricingPage() {
       </p>
 
       <p className="mt-2 text-sm text-gray-500">
-        USD $7.99 per month, recurring until canceled. Manage or cancel your subscription through the billing portal.
+        Current introductory price: USD $7.99/month, recurring until canceled. No price increase or end date has been announced. Manage or cancel through your billing portal.
       </p>
+      </section>
+
+      <section className="mx-auto mt-9 max-w-3xl rounded-2xl border border-gray-200 bg-white p-6 text-left shadow-sm">
+        <h2 className="text-xl font-semibold">Help build what comes next</h2>
+        <p className="mt-3 text-sm leading-7 text-gray-700">Early Full Access members support the continued development of OrthodoxAI. We are also testing a small, moderated Community for invited verified users and eligible subscribers. Community participation is a pilot feature; availability and features may change as we learn.</p>
+        <a href="/community" className="mt-4 inline-block text-sm font-semibold underline">Learn about OrthodoxAI Community</a>
       </section>
 
       <section className="mt-12">
