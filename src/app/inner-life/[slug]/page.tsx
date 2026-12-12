@@ -35,6 +35,7 @@ export default async function InnerLifeEpisodePage({ params }: { params: Promise
           <Link href="/journal" className="mt-4 inline-block text-sm font-semibold underline">Open your private journal</Link>
         </section>
       </div>
+      <p className="mt-8 text-sm leading-6"><Link href="/community/fellowship" className="font-semibold underline">Discuss this episode in OrthodoxAI Community</Link> <span className="text-gray-600">(pilot access required)</span></p>
       <p className="mt-8 text-xs leading-6 text-gray-600">OrthodoxAI is an educational resource, not a substitute for the Church or pastoral guidance.</p>
     </article>
   </main>;

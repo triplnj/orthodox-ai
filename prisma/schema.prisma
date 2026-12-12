@@ -46,6 +46,10 @@ model User {
   passwordResetTokens        PasswordResetToken[]
   sessions                   Session[]
   usageLogs                  UsageLog[]
+  communityMembership        CommunityMember?
+  communityPosts             CommunityPost[]
+  communityComments          CommunityComment[]
+  communityReports           CommunityReport[]
 
   @@map("users")
 }
@@ -576,4 +580,53 @@ model AudioChunk {
   data      Bytes
   episode   AudioEpisode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
   @@id([episodeId, index])
+}
+
+model CommunityMember {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status    String   @default("INVITED")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model CommunityPost {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  room      String
+  title     String
+  body      String
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  comments  CommunityComment[]
+  @@index([room, status, createdAt])
+  @@index([userId, createdAt])
+}
+
+model CommunityComment {
+  id        String   @id @default(cuid())
+  postId    String
+  post      CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  body      String
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+  @@index([postId, status, createdAt])
+  @@index([userId, createdAt])
+}
+
+model CommunityReport {
+  id         String   @id @default(cuid())
+  reporterId String
+  reporter   User     @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  postId     String?
+  commentId  String?
+  reason     String
+  status     String   @default("OPEN")
+  createdAt  DateTime @default(now())
+  @@index([status, createdAt])
+  @@index([reporterId, createdAt])
 }
