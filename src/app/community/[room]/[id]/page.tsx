@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { communityAccess, isRoom, aliasFor } from "@/lib/community";
-import { createCommunityComment, reportCommunityContent } from "../../actions";
+import { createCommunityComment, reportCommunityContent, withdrawOwnCommunityContent } from "../../actions";
 
 export const dynamic = "force-dynamic";
 export default async function CommunityDiscussionPage({ params, searchParams }: {
@@ -24,6 +24,10 @@ export default async function CommunityDiscussionPage({ params, searchParams }: 
       <p className="text-xs text-gray-500">{aliasFor(post.userId)} · {post.createdAt.toLocaleDateString("en-US")}</p>
       <h1 className="mt-3 text-3xl font-bold">{post.title}</h1>
       <p className="mt-5 whitespace-pre-line text-sm leading-8 text-gray-800">{post.body}</p>
+      {post.userId === access.user.id && <form action={withdrawOwnCommunityContent} className="mt-4">
+        <input type="hidden" name="type" value="post"/><input type="hidden" name="id" value={post.id}/>
+        <button type="submit" className="text-sm font-semibold underline">Withdraw my post</button>
+      </form>}
       <details className="mt-6 border-t pt-4"><summary className="cursor-pointer text-sm font-semibold">Report this post</summary>
         <form action={reportCommunityContent} className="mt-3 space-y-2">
           <input type="hidden" name="type" value="post"/><input type="hidden" name="id" value={post.id}/>
@@ -41,6 +45,10 @@ export default async function CommunityDiscussionPage({ params, searchParams }: 
         : post.comments.map(comment => <article key={comment.id} className="rounded-xl border border-gray-200 bg-white p-5">
           <p className="text-xs text-gray-500">{aliasFor(comment.userId)} · {comment.createdAt.toLocaleDateString("en-US")}</p>
           <p className="mt-3 whitespace-pre-line text-sm leading-7">{comment.body}</p>
+          {comment.userId === access.user.id && <form action={withdrawOwnCommunityContent} className="mt-3">
+            <input type="hidden" name="type" value="comment"/><input type="hidden" name="id" value={comment.id}/>
+            <button type="submit" className="text-xs font-semibold underline">Withdraw reply</button>
+          </form>}
           <details className="mt-3"><summary className="cursor-pointer text-xs underline">Report reply</summary>
             <form action={reportCommunityContent} className="mt-3 space-y-2">
               <input type="hidden" name="type" value="comment"/><input type="hidden" name="id" value={comment.id}/>
