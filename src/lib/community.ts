@@ -14,14 +14,15 @@ export function aliasFor(id: string) { return "Member " + id.slice(-6).toUpperCa
 
 export async function communityAccess() {
   const session = await getSessionUser();
-  if (!session?.emailVerified) return { user: null, allowed: false, isAdmin: false, reason: "verification" } as const;
+  if (!session?.emailVerified) return { user: null, allowed: false, paidEligible: false, isAdmin: false, reason: "verification" } as const;
   const user = await getCurrentUser();
-  if (!user) return { user: null, allowed: false, isAdmin: false, reason: "signin" } as const;
+  if (!user) return { user: null, allowed: false, paidEligible: false, isAdmin: false, reason: "signin" } as const;
   const membership = await prisma.communityMember.findUnique({ where: { userId: session.id } });
   const isAdmin = user.adminAccess === true;
   const suspended = membership?.status === "SUSPENDED";
-  const allowed = !suspended && (isAdmin || membership?.status === "INVITED" || isProUser(user));
-  return { user, allowed, isAdmin, reason: suspended ? "suspended" : "invitation" } as const;
+  const allowed = !suspended && (isAdmin || membership?.status === "ACTIVE");
+  const paidEligible = !suspended && isProUser(user);
+  return { user, allowed, paidEligible, isAdmin, reason: suspended ? "suspended" : "invitation" } as const;
 }
 
 export const COMMUNITY_RULES = [

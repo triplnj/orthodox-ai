@@ -50,6 +50,8 @@ model User {
   communityPosts             CommunityPost[]
   communityComments          CommunityComment[]
   communityReports           CommunityReport[]
+  communityApplication       CommunityApplication?
+  communityInvitations       CommunityInvitation[]
 
   @@map("users")
 }
@@ -629,4 +631,30 @@ model CommunityReport {
   createdAt  DateTime @default(now())
   @@index([status, createdAt])
   @@index([reporterId, createdAt])
+}
+
+model CommunityApplication {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  room      String
+  topic     String
+  motivation String
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([status, createdAt])
+}
+
+model CommunityInvitation {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String   @unique
+  status     String   @default("PENDING_SEND")
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  sentAt     DateTime?
+  acceptedAt DateTime?
+  @@index([userId, status, createdAt])
+  @@index([status, expiresAt])
 }

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getBlogAdminUser } from "@/lib/blogAdmin";
 import { prisma } from "@/lib/prisma";
-import { inviteCommunityMember, moderateCommunityItem } from "@/app/community/actions";
+import { moderateCommunityItem } from "@/app/community/actions";
+import { emailCommunityInvitation } from "@/app/community/invitationActions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Community Moderation | OrthodoxAI" };
@@ -16,7 +17,7 @@ function Decision({ type, id, action, label }: { type: string; id: string; actio
 }
 export default async function AdminCommunityPage() {
   if (!(await getBlogAdminUser())) redirect("/login");
-  const [posts, comments, reports, members] = await Promise.all([
+  const [posts, comments, reports, members, applications, invitations] = await Promise.all([
     prisma.communityPost.findMany({ where: { status: "PENDING" }, orderBy: { createdAt: "asc" }, take: 100,
       include: { user: { select: { email: true, name: true } } } }),
     prisma.communityComment.findMany({ where: { status: "PENDING" }, orderBy: { createdAt: "asc" }, take: 100,
@@ -25,6 +26,10 @@ export default async function AdminCommunityPage() {
       include: { reporter: { select: { email: true } } } }),
     prisma.communityMember.findMany({ orderBy: { createdAt: "desc" }, take: 100,
       include: { user: { select: { email: true, emailVerified: true } } } }),
+    prisma.communityApplication.findMany({ where: { status: "PENDING" }, orderBy: { createdAt: "asc" }, take: 100,
+      include: { user: { select: { email: true, emailVerified: true } } } }),
+    prisma.communityInvitation.findMany({ orderBy: { createdAt: "desc" }, take: 60,
+      include: { user: { select: { email: true } } } }),
   ]);
   const reportedPosts = await prisma.communityPost.findMany({
     where: { id: { in: reports.map(r => r.postId).filter((id): id is string => !!id) } },
@@ -41,12 +46,38 @@ export default async function AdminCommunityPage() {
     <h1 className="mt-2 text-3xl font-bold">Community moderation</h1>
     <p className="mt-3 text-sm leading-7 text-gray-600">All new community posts and replies require approval. Review carefully before publishing. Reports can be resolved after necessary action.</p>
     <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6">
-      <h2 className="text-xl font-semibold">Invite a pilot member</h2>
-      <p className="mt-2 text-sm text-gray-600">Invite only an existing account with verified email. No public invitation or message is sent automatically.</p>
-      <form action={inviteCommunityMember} className="mt-4 flex flex-wrap gap-3">
+      <h2 className="text-xl font-semibold">Send a Community invitation</h2>
+      <p className="mt-2 text-sm text-gray-600">An email with a seven-day acceptance link is sent to the verified account. Access begins only after the user accepts the Community guidelines.</p>
+      <form action={emailCommunityInvitation} className="mt-4 flex flex-wrap gap-3">
         <input name="email" type="email" required maxLength={254} className="min-w-0 flex-1 rounded-lg border border-gray-300 px-4 py-3" placeholder="Registered member email"/>
-        <button type="submit" className="rounded-lg bg-gray-950 px-5 py-3 text-sm font-semibold text-white">Grant pilot access</button>
+        <button type="submit" className="rounded-lg bg-gray-950 px-5 py-3 text-sm font-semibold text-white">Send invitation email</button>
       </form>
+    </section>
+    <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6">
+      <h2 className="text-xl font-semibold">Applications with proposed topics ({applications.length})</h2>
+      <p className="mt-2 text-sm text-gray-600">Members applied voluntarily. Assess the topic and suitability before inviting them.</p>
+      <div className="mt-4 divide-y divide-gray-200">
+        {applications.length === 0 && <p className="text-sm text-gray-600">No pending applications.</p>}
+        {applications.map(a => <article key={a.userId} className="py-5">
+          <p className="text-xs text-gray-500">{a.user.email} · {a.room} · {a.createdAt.toLocaleString("en-US")}</p>
+          <h3 className="mt-2 font-semibold">{a.topic}</h3>
+          <p className="mt-2 whitespace-pre-line break-words text-sm leading-7">{a.motivation}</p>
+          <form action={emailCommunityInvitation} className="mt-3">
+            <input type="hidden" name="email" value={a.user.email}/>
+            <button type="submit" className="rounded-lg bg-gray-950 px-4 py-2 text-sm font-semibold text-white">Approve and email invitation</button>
+          </form>
+        </article>)}
+      </div>
+    </section>
+    <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6">
+      <h2 className="text-xl font-semibold">Invitation deliveries ({invitations.length})</h2>
+      <div className="mt-4 divide-y divide-gray-200">{invitations.map(i =>
+        <div key={i.id} className="flex flex-wrap justify-between gap-3 py-3 text-sm">
+          <span>{i.user.email}</span>
+          <span className="text-gray-600">{i.status}{i.status === "SENT" && i.expiresAt < new Date() ? " · Expired" : ""}</span>
+        </div>)}
+        {invitations.length === 0 && <p className="text-sm text-gray-600">No invitations sent yet.</p>}
+      </div>
     </section>
     <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6">
       <h2 className="text-xl font-semibold">Posts awaiting approval ({posts.length})</h2>
@@ -110,7 +141,7 @@ export default async function AdminCommunityPage() {
       <div className="mt-4 divide-y divide-gray-200">{members.length === 0 && <p className="text-sm text-gray-600">No invitations yet.</p>}
         {members.map(m => <div key={m.userId} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
           <div><span className="font-semibold">{m.user.email}</span><span className="ml-2 text-gray-600">{m.status}</span></div>
-          <Decision type="member" id={m.userId} action={m.status === "SUSPENDED" ? "restore" : "suspend"} label={m.status === "SUSPENDED" ? "Restore invitation" : "Suspend"}/>
+          <Decision type="member" id={m.userId} action={m.status === "SUSPENDED" ? "restore" : "suspend"} label={m.status === "SUSPENDED" ? "Restore access" : "Suspend"}/>
         </div>)}
       </div>
     </section>
