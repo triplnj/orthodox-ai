@@ -1,0 +1,92 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getBlogAdminUser } from "@/lib/blogAdmin";
+import { prisma } from "@/lib/prisma";
+import { inviteCommunityMember, moderateCommunityItem } from "@/app/community/actions";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Community Moderation | OrthodoxAI" };
+
+function Decision({ type, id, action, label }: { type: string; id: string; action: string; label: string }) {
+  return <form action={moderateCommunityItem}>
+    <input type="hidden" name="type" value={type}/><input type="hidden" name="id" value={id}/>
+    <input type="hidden" name="decision" value={action}/>
+    <button type="submit" className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-gray-50">{label}</button>
+  </form>;
+}
+export default async function AdminCommunityPage() {
+  if (!(await getBlogAdminUser())) redirect("/login");
+  const [posts, comments, reports, members] = await Promise.all([
+    prisma.communityPost.findMany({ where: { status: "PENDING" }, orderBy: { createdAt: "asc" }, take: 100,
+      include: { user: { select: { email: true, name: true } } } }),
+    prisma.communityComment.findMany({ where: { status: "PENDING" }, orderBy: { createdAt: "asc" }, take: 100,
+      include: { user: { select: { email: true, name: true } }, post: { select: { title: true, room: true, status: true } } } }),
+    prisma.communityReport.findMany({ where: { status: "OPEN" }, orderBy: { createdAt: "asc" }, take: 100,
+      include: { reporter: { select: { email: true } } } }),
+    prisma.communityMember.findMany({ orderBy: { createdAt: "desc" }, take: 100,
+      include: { user: { select: { email: true, emailVerified: true } } } }),
+  ]);
+  return <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">OrthodoxAI · Administration</p>
+    <h1 className="mt-2 text-3xl font-bold">Community moderation</h1>
+    <p className="mt-3 text-sm leading-7 text-gray-600">All new community posts and replies require approval. Review carefully before publishing. Reports can be resolved after necessary action.</p>
+    <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6">
+      <h2 className="text-xl font-semibold">Invite a pilot member</h2>
+      <p className="mt-2 text-sm text-gray-600">Invite only an existing account with verified email. No public invitation or message is sent automatically.</p>
+      <form action={inviteCommunityMember} className="mt-4 flex flex-wrap gap-3">
+        <input name="email" type="email" required maxLength={254} className="min-w-0 flex-1 rounded-lg border border-gray-300 px-4 py-3" placeholder="Registered member email"/>
+        <button type="submit" className="rounded-lg bg-gray-950 px-5 py-3 text-sm font-semibold text-white">Grant pilot access</button>
+      </form>
+    </section>
+    <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6">
+      <h2 className="text-xl font-semibold">Posts awaiting approval ({posts.length})</h2>
+      <div className="mt-4 divide-y divide-gray-200">{posts.length === 0 && <p className="text-sm text-gray-600">Queue is clear.</p>}
+        {posts.map(p => <article key={p.id} className="py-5">
+          <p className="text-xs text-gray-500">{p.room} · {p.user.email} · {p.createdAt.toLocaleString("en-US")}</p>
+          <h3 className="mt-2 font-semibold">{p.title}</h3>
+          <p className="mt-3 whitespace-pre-line break-words text-sm leading-7">{p.body}</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Decision type="post" id={p.id} action="publish" label="Approve"/>
+            <Decision type="post" id={p.id} action="remove" label="Reject / remove"/>
+            <Decision type="member" id={p.userId} action="suspend" label="Suspend author"/>
+          </div>
+        </article>)}
+      </div>
+    </section>
+    <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6">
+      <h2 className="text-xl font-semibold">Replies awaiting approval ({comments.length})</h2>
+      <div className="mt-4 divide-y divide-gray-200">{comments.length === 0 && <p className="text-sm text-gray-600">Queue is clear.</p>}
+        {comments.map(c => <article key={c.id} className="py-5">
+          <p className="text-xs text-gray-500">{c.user.email} · Topic: {c.post.title} ({c.post.status})</p>
+          <p className="mt-2 whitespace-pre-line break-words text-sm leading-7">{c.body}</p>
+          <div className="mt-3 flex flex-wrap gap-3">
+            <Decision type="comment" id={c.id} action="publish" label="Approve"/>
+            <Decision type="comment" id={c.id} action="remove" label="Reject / remove"/>
+            <Decision type="member" id={c.userId} action="suspend" label="Suspend author"/>
+          </div>
+        </article>)}
+      </div>
+    </section>
+    <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6">
+      <h2 className="text-xl font-semibold">Member reports ({reports.length})</h2>
+      <div className="mt-4 divide-y divide-gray-200">{reports.length === 0 && <p className="text-sm text-gray-600">No unresolved reports.</p>}
+        {reports.map(r => <article key={r.id} className="py-4">
+          <p className="text-xs text-gray-500">Reported by {r.reporter.email} · {r.createdAt.toLocaleString("en-US")}</p>
+          <p className="mt-2 text-sm">Content: {r.postId ? "Post " + r.postId : "Reply " + r.commentId}</p>
+          <p className="mt-2 whitespace-pre-line break-words text-sm">{r.reason}</p>
+          <div className="mt-3"><Decision type="report" id={r.id} action="resolve" label="Mark reviewed"/></div>
+        </article>)}
+      </div>
+    </section>
+    <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6">
+      <h2 className="text-xl font-semibold">Pilot invitations ({members.length})</h2>
+      <div className="mt-4 divide-y divide-gray-200">{members.length === 0 && <p className="text-sm text-gray-600">No invitations yet.</p>}
+        {members.map(m => <div key={m.userId} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+          <div><span className="font-semibold">{m.user.email}</span><span className="ml-2 text-gray-600">{m.status}</span></div>
+          <Decision type="member" id={m.userId} action={m.status === "SUSPENDED" ? "restore" : "suspend"} label={m.status === "SUSPENDED" ? "Restore invitation" : "Suspend"}/>
+        </div>)}
+      </div>
+    </section>
+    <p className="mt-5 text-sm"><Link href="/community" className="underline">View Community</Link></p>
+  </main>;
+}
