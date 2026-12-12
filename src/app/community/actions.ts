@@ -111,3 +111,25 @@ export async function moderateCommunityItem(form: FormData) {
   revalidatePath("/community");
   redirect("/admin/community?updated=1");
 }
+
+export async function withdrawOwnCommunityContent(form: FormData) {
+  const userId = await memberId();
+  const type = textField(form, "type", 20);
+  const id = textField(form, "id", 100);
+  if (type === "post") {
+    const post = await prisma.communityPost.findUnique({ where: { id }, select: { userId: true, room: true } });
+    if (!post || post.userId !== userId) throw new Error("Not authorized");
+    await prisma.communityPost.update({ where: { id }, data: { title: "[Withdrawn]", body: "[Withdrawn by author]", status: "REMOVED" } });
+    revalidatePath("/community/" + post.room);
+    redirect("/community/" + post.room);
+  }
+  if (type === "comment") {
+    const comment = await prisma.communityComment.findUnique({ where: { id },
+      select: { userId: true, postId: true, post: { select: { room: true } } } });
+    if (!comment || comment.userId !== userId) throw new Error("Not authorized");
+    await prisma.communityComment.update({ where: { id }, data: { body: "[Withdrawn by author]", status: "REMOVED" } });
+    revalidatePath("/community/" + comment.post.room + "/" + comment.postId);
+    redirect("/community/" + comment.post.room + "/" + comment.postId);
+  }
+  throw new Error("Invalid content type");
+}
