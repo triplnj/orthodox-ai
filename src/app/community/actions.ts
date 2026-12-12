@@ -75,21 +75,6 @@ export async function reportCommunityContent(form: FormData) {
   redirect("/community/" + comment.post.room + "/" + comment.postId + "?reported=1");
 }
 
-export async function inviteCommunityMember(form: FormData) {
-  if (!(await getBlogAdminUser())) redirect("/login");
-  const email = textField(form, "email", 254, 5).toLowerCase();
-  const user = await prisma.user.findUnique({ where: { email }, select: { id: true, emailVerified: true } });
-  if (!user?.emailVerified) throw new Error("No verified account for that email");
-  const current = await prisma.communityMember.findUnique({ where: { userId: user.id } });
-  if (current?.status === "SUSPENDED") throw new Error("Suspended accounts require a separate review");
-  await prisma.communityMember.upsert({
-    where: { userId: user.id }, create: { userId: user.id, status: "INVITED" },
-    update: { status: "INVITED" },
-  });
-  revalidatePath("/admin/community");
-  redirect("/admin/community?invited=1");
-}
-
 export async function moderateCommunityItem(form: FormData) {
   if (!(await getBlogAdminUser())) redirect("/login");
   const type = textField(form, "type", 20);
