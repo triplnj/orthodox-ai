@@ -20,8 +20,13 @@ export async function communityAccess() {
   const membership = await prisma.communityMember.findUnique({ where: { userId: session.id } });
   const isAdmin = user.adminAccess === true;
   const suspended = membership?.status === "SUSPENDED";
-  const allowed = !suspended && (isAdmin || membership?.status === "ACTIVE");
+  const acceptedPilotInvitation = membership?.status === "ACTIVE" &&
+    Boolean(await prisma.communityInvitation.findFirst({
+      where: { userId: session.id, status: "ACCEPTED" }, select: { id: true },
+    }));
   const paidEligible = !suspended && isProUser(user);
+  const allowed = !suspended && (isAdmin || (membership?.status === "ACTIVE" &&
+    (paidEligible || acceptedPilotInvitation)));
   return { user, allowed, paidEligible, isAdmin, reason: suspended ? "suspended" : "invitation" } as const;
 }
 
