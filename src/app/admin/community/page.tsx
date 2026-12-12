@@ -26,6 +26,16 @@ export default async function AdminCommunityPage() {
     prisma.communityMember.findMany({ orderBy: { createdAt: "desc" }, take: 100,
       include: { user: { select: { email: true, emailVerified: true } } } }),
   ]);
+  const reportedPosts = await prisma.communityPost.findMany({
+    where: { id: { in: reports.map(r => r.postId).filter((id): id is string => !!id) } },
+    select: { id: true, userId: true, title: true, body: true, status: true, room: true },
+  });
+  const reportedComments = await prisma.communityComment.findMany({
+    where: { id: { in: reports.map(r => r.commentId).filter((id): id is string => !!id) } },
+    select: { id: true, userId: true, body: true, status: true, post: { select: { title: true } } },
+  });
+  const postById = new Map(reportedPosts.map(p => [p.id, p]));
+  const commentById = new Map(reportedComments.map(c => [c.id, c]));
   return <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
     <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">OrthodoxAI · Administration</p>
     <h1 className="mt-2 text-3xl font-bold">Community moderation</h1>
@@ -72,9 +82,26 @@ export default async function AdminCommunityPage() {
       <div className="mt-4 divide-y divide-gray-200">{reports.length === 0 && <p className="text-sm text-gray-600">No unresolved reports.</p>}
         {reports.map(r => <article key={r.id} className="py-4">
           <p className="text-xs text-gray-500">Reported by {r.reporter.email} · {r.createdAt.toLocaleString("en-US")}</p>
-          <p className="mt-2 text-sm">Content: {r.postId ? "Post " + r.postId : "Reply " + r.commentId}</p>
-          <p className="mt-2 whitespace-pre-line break-words text-sm">{r.reason}</p>
-          <div className="mt-3"><Decision type="report" id={r.id} action="resolve" label="Mark reviewed"/></div>
+          {r.postId && postById.get(r.postId) && <div className="mt-2 rounded-lg bg-gray-50 p-3">
+            <p className="text-sm font-semibold">Post: {postById.get(r.postId)?.title} ({postById.get(r.postId)?.status})</p>
+            <p className="mt-2 whitespace-pre-line break-words text-sm">{postById.get(r.postId)?.body}</p>
+          </div>}
+          {r.commentId && commentById.get(r.commentId) && <div className="mt-2 rounded-lg bg-gray-50 p-3">
+            <p className="text-sm font-semibold">Reply to: {commentById.get(r.commentId)?.post.title} ({commentById.get(r.commentId)?.status})</p>
+            <p className="mt-2 whitespace-pre-line break-words text-sm">{commentById.get(r.commentId)?.body}</p>
+          </div>}
+          <p className="mt-3 whitespace-pre-line break-words text-sm"><strong>Reason:</strong> {r.reason}</p>
+          <div className="mt-3 flex flex-wrap gap-3">
+            {r.postId && postById.get(r.postId) && <>
+              <Decision type="post" id={r.postId} action="remove" label="Remove post"/>
+              <Decision type="member" id={postById.get(r.postId)!.userId} action="suspend" label="Suspend author"/>
+            </>}
+            {r.commentId && commentById.get(r.commentId) && <>
+              <Decision type="comment" id={r.commentId} action="remove" label="Remove reply"/>
+              <Decision type="member" id={commentById.get(r.commentId)!.userId} action="suspend" label="Suspend author"/>
+            </>}
+            <Decision type="report" id={r.id} action="resolve" label="Mark reviewed"/>
+          </div>
         </article>)}
       </div>
     </section>
