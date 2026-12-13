@@ -41,7 +41,8 @@ export default function PricingPage() {
 
         <p className="mt-5 text-base leading-7 text-gray-600">
           Use OrthodoxAI for prayer, fasting, Scripture, and practical Orthodox
-          Christian guidance. The Free plan helps you start. Pro gives you
+          Christian guidance. The Free plan helps you start.
+          {" "}Full Access gives you {" "}
           {FULL_ACCESS_DAILY_CHAT_LIMIT} chat questions per day and deeper personal tools.
         </p>
         <p className="mt-4 text-3xl font-bold text-gray-950">
