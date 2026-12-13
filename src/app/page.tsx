@@ -5,23 +5,57 @@ import { productCopy } from "@/lib/productCopy";
 const mainFeatures = [
   {
     title: "Ask Orthodox Questions",
-    description:
-      "Ask about prayer, fasting, Scripture, worship, saints, Church life, and practical Orthodox living.",
+    description: "Explore prayer, fasting, Scripture, worship, saints, and Orthodox Christian life with AI-assisted answers and source references where available.",
+    href: "/chat",
+    action: "Ask a question",
   },
   {
-    title: "Build a Daily Rhythm",
-    description:
-      "Use OrthodoxAI to create a steady rhythm of prayer, reading, reflection, and spiritual discipline.",
+    title: "OrthodoxAI Today",
+    description: "Follow a daily rhythm of prayer, Gospel-based wisdom, Scripture readings, practical reflection, and an evening examination of the day.",
+    href: "/today",
+    action: "Open Today",
   },
   {
-    title: "Understand Fasting",
-    description:
-      "Receive beginner-friendly explanations of Orthodox fasting without replacing pastoral guidance.",
+    title: "The Prologue of Ochrid",
+    description: "Read the daily Reflection and Homily of St. Nikolai Velimirovich, accompanied by Gregorian and Julian calendar dates and links to the source.",
+    href: "/today#prologue-of-ochrid",
+    action: "Read the Prologue",
+  },
+  {
+    title: "Daily Scripture Readings",
+    description: "Discover the appointed Epistle and Gospel passages for the day, with English Bible readings and links to the daily reading schedule.",
+    href: "/today#scripture-readings",
+    action: "Read today's Scripture",
+  },
+  {
+    title: "The Inner Life — Audio Series",
+    description: "Listen to original narrated reflections on Orthodox spiritual life, then take one small practical step and consider an evening question. Pilot series.",
+    href: "/inner-life",
+    action: "Explore audio episodes",
+  },
+  {
+    title: "OrthodoxAI Community",
+    description: "Join a moderated pilot for thoughtful conversations about Scripture, the Church Fathers, and everyday Orthodox life. Verified members can propose a topic and request an invitation.",
+    href: "/community",
+    action: "Explore Community",
+  },
+  {
+    title: "Prayer and Daily Discipline",
+    description: "Explore Orthodox prayers, build a steady rhythm of spiritual practice, and learn about fasting without replacing guidance from your priest.",
+    href: "/prayers",
+    action: "Explore prayers",
   },
   {
     title: "Reflect with a Journal",
-    description:
-      "Organize spiritual notes, reflections, and questions you may want to bring to your priest.",
+    description: "Keep private notes and reflections, and organize questions you may want to bring to your priest. Your journal is not shared with Community members.",
+    href: "/journal",
+    action: "Open journal",
+  },
+  {
+    title: "Orthodox Articles and Learning",
+    description: "Read longer articles on Orthodox spirituality, the Church Fathers, Christian life, and the practice of the faith.",
+    href: "/blog",
+    action: "Browse articles",
   },
 ];
 
@@ -32,6 +66,7 @@ const proFeatures = [
   "Spiritual journal",
   "Deeper feast and fasting explanations",
   "Conversation history",
+  "Access to the moderated Community pilot after accepting its rules",
 ];
 
 export default function HomePage() {
@@ -71,7 +106,7 @@ export default function HomePage() {
                 href="/pricing"
                 className="rounded-lg border border-gray-300 px-6 py-3 text-center text-sm font-semibold text-gray-800 hover:border-gray-950"
               >
-                View Pro
+                View Full Access
               </Link>
             </div>
 
@@ -147,9 +182,10 @@ export default function HomePage() {
           </h2>
 
           <p className="mt-4 text-base leading-7 text-gray-600">
-            OrthodoxAI is designed as a practical daily tool for believers, not
-            just a generic chat window. The chat engine powers specific features
-            for prayer, fasting, Scripture, journaling, and daily discipline.
+            OrthodoxAI brings together verified Orthodox sources where available,
+            daily Scripture and prayer, the wisdom of the Church Fathers, original
+            audio lessons, personal reflection, and a growing community. Learn,
+            practice, and reflect with resources designed for everyday Orthodox life.
           </p>
         </div>
 
@@ -166,6 +202,9 @@ export default function HomePage() {
               <p className="mt-3 text-sm leading-6 text-gray-600">
                 {feature.description}
               </p>
+              <Link href={feature.href} className="mt-5 inline-block text-sm font-semibold text-gray-900 underline underline-offset-4 hover:text-gray-600">
+                {feature.action}
+              </Link>
             </div>
           ))}
         </div>
@@ -175,7 +214,7 @@ export default function HomePage() {
         <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 lg:grid-cols-2 lg:items-center">
           <div>
             <h2 className="text-3xl font-bold tracking-tight text-white">
-              OrthodoxAI Pro
+              OrthodoxAI Full Access
             </h2>
 
             <p className="mt-4 text-base leading-7 text-gray-300">
@@ -187,11 +226,11 @@ export default function HomePage() {
               href="/pricing"
               className="mt-8 inline-block rounded-lg bg-white px-6 py-3 text-sm font-semibold text-gray-950 hover:bg-gray-100"
             >
-              View Pro plan
+              Explore Full Access
             </Link>
             
             <p className="mt-3 text-sm text-gray-500">
-            OrthodoxAI Pro — $7.99/month. Early access pricing. Cancel anytime.
+            Full Access — $7.99/month at the current introductory price. Cancel anytime.
             </p>
           </div>
 
