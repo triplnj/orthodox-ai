@@ -286,8 +286,8 @@ export default async function TodayPage() {
 
       <section className="mt-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
         <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">ORTHODOXAI COMMUNITY · PILOT</p>
-        <h2 className="mt-3 text-xl font-semibold">Explore today\u0027s teaching together</h2>
-        <p className="mt-3 text-sm leading-7 text-gray-700">Bring a thoughtful question from today\u0027s Scripture readings or reflections to the moderated Community.</p>
+        <h2 className="mt-3 text-xl font-semibold">Explore today&apos;s teaching together</h2>
+        <p className="mt-3 text-sm leading-7 text-gray-700">Bring a thoughtful question from today&apos;s Scripture readings or reflections to the moderated Community.</p>
         <Link className="mt-4 inline-block text-sm font-semibold underline" href="/community/scripture">Discuss Scripture & the Church Fathers</Link>
       </section>
 
