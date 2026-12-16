@@ -6,6 +6,14 @@ const events = {
   today_view: "analytics:today_view",
   pricing_view: "analytics:pricing_view",
   checkout_click: "analytics:checkout_click",
+  dashboard_view: "analytics:dashboard_view",
+  inner_life_view: "analytics:inner_life_view",
+  audio_episode_view: "analytics:audio_episode_view",
+  community_view: "analytics:community_view",
+  journal_view: "analytics:journal_view",
+  prayers_view: "analytics:prayers_view",
+  fasting_view: "analytics:fasting_view",
+  scripture_view: "analytics:scripture_view",
 } as const;
 
 export async function POST(request: Request) {
