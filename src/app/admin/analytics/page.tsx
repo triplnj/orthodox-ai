@@ -4,7 +4,10 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-const EVENTS = ["analytics:today_view", "analytics:pricing_view", "analytics:checkout_click"];
+const EVENTS = ["analytics:today_view", "analytics:pricing_view", "analytics:checkout_click",
+  "analytics:dashboard_view", "analytics:inner_life_view", "analytics:audio_episode_view",
+  "analytics:community_view", "analytics:journal_view", "analytics:prayers_view",
+  "analytics:fasting_view", "analytics:scripture_view"];
 const DAY_MS = 86_400_000;
 const dayKey = (date: Date) => date.toISOString().slice(0, 10);
 
@@ -35,6 +38,19 @@ export default async function AdminAnalyticsPage() {
   const todayViews = data.filter(log => log.feature === "analytics:today_view");
   const pricingViews = data.filter(log => log.feature === "analytics:pricing_view");
   const checkoutClicks = data.filter(log => log.feature === "analytics:checkout_click");
+  const newFeatures = [
+    ["Dashboard", "analytics:dashboard_view"],
+    ["The Inner Life", "analytics:inner_life_view"],
+    ["Audio episode page", "analytics:audio_episode_view"],
+    ["Community", "analytics:community_view"],
+    ["Journal", "analytics:journal_view"],
+    ["Prayers", "analytics:prayers_view"],
+    ["Fasting", "analytics:fasting_view"],
+    ["Scripture tools", "analytics:scripture_view"],
+  ] as const;
+  const featureCounts = newFeatures.map(([label, feature]) => ({
+    label, users: unique(data.filter(log => log.feature === feature))
+  }));
   const paid = new Set(paidSubscriptions.map(p => p.userId).filter((id): id is string => !!id && !adminIds.has(id))).size;
   const returners = new Set<string>();
   const daily = new Map<string, Set<string>>();
@@ -75,6 +91,16 @@ export default async function AdminAnalyticsPage() {
       <div key={label} className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
         <p className="text-sm text-gray-600">{label}</p><p className="mt-2 text-3xl font-semibold tabular-nums">{value}</p>
       </div>)}</div>
+    <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6">
+      <h2 className="text-xl font-semibold">Other feature engagement (30 days)</h2>
+      <p className="mt-2 text-sm text-gray-600">Unique signed-in accounts visiting each feature since event tracking began. Page visits do not prove an action was completed.</p>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {featureCounts.map(item => <div key={item.label} className="rounded-lg bg-gray-50 p-4">
+          <p className="text-sm text-gray-600">{item.label}</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums">{item.users}</p>
+        </div>)}
+      </div>
+    </section>
     <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6">
       <h2 className="text-xl font-semibold">Daily Today engagement</h2>
       <div className="mt-4 max-h-96 overflow-auto">
