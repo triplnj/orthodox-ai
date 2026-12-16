@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { recordAnalyticsEvent } from "@/components/analytics/ActivityTracker";
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -43,6 +44,7 @@ export default function OnboardingPage() {
         return;
       }
 
+      await recordAnalyticsEvent(`onboarding_choice_${firstStep.replace("-", "_")}`);
       router.push(`/dashboard?start=${firstStep}`);
       router.refresh();
     } catch {
