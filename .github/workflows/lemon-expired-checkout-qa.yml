@@ -1,0 +1,26 @@
+name: Lemon expired checkout recovery QA
+on:
+  pull_request:
+    paths:
+      - 'src/lib/billing/providers.ts'
+      - 'src/lib/billing/service.ts'
+      - 'tests/phase3-billing.test.mjs'
+      - '.github/workflows/lemon-expired-checkout-qa.yml'
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Billing regression tests
+        run: node --test tests/phase3-billing.test.mjs
+      - name: TypeScript
+        run: npx tsc --noEmit
+      - name: Production build
+        run: npm run build
