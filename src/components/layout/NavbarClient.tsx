@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogoutButton } from "@/components/layout/LogoutButton";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
 function SettingsLink({ onClick, compact = false }: { onClick?: () => void; compact?: boolean }) {
   return <Link href="/settings" onClick={onClick} aria-label="Account settings" title="Account settings"
@@ -87,17 +88,19 @@ export function NavbarClient({ user, isPro }: NavbarClientProps) {
       <div className="flex min-h-16 flex-wrap items-center justify-between gap-3 py-2">
         <Link href="/" onClick={closeMenu} className="text-lg font-semibold text-gray-950">OrthodoxAI</Link>
         <div className="hidden flex-wrap items-center justify-end gap-3 lg:flex">
+          <ThemeToggle />
           {user ? <><Link href="/account" className="max-w-48 truncate text-sm text-gray-600">{user.email} | {user.adminAccess ? "Admin" : isPro ? "Pro" : "Free"}</Link><SettingsLink /><LogoutButton /></>
             : <><Link className="px-3 py-3 text-sm" href="/login">Sign in</Link><Link className="rounded-lg bg-gray-950 px-4 py-3 text-sm text-white" href="/register">Register</Link></>}
           {!isPro && <Link className="rounded-lg bg-gray-950 px-4 py-3 text-sm text-white" href="/pricing">Full Access</Link>}
           {user?.adminAccess && <Link href="/admin/community" className="rounded-lg border border-gray-300 px-3 py-3 text-sm font-semibold text-gray-950">Community Admin</Link>}
           {user?.adminAccess && <Link href="/admin/audio" className="rounded-lg border border-gray-300 px-3 py-3 text-sm font-semibold text-gray-950">Audio Admin</Link>}
         </div>
+        <div className="ml-auto flex items-center gap-2 lg:hidden"><ThemeToggle />
         <button ref={toggle} type="button" aria-expanded={isOpen} aria-controls="mobile-navigation"
           aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
           onClick={() => setIsOpen(current => !current)} className="rounded-lg border border-gray-300 px-3 py-3 text-sm lg:hidden">
           <span aria-hidden="true" className="inline-block space-y-1"><span className="block h-0.5 w-5 bg-current" /><span className="block h-0.5 w-5 bg-current" /><span className="block h-0.5 w-5 bg-current" /></span> Menu
-        </button>
+        </button></div>
       </div>
       <div className="hidden border-t border-gray-100 py-2 lg:block">
         <nav aria-label="Primary" className="flex flex-wrap">{links(primaryNavItems)}</nav>
