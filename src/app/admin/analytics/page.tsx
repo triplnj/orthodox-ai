@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-const EVENTS = ["analytics:today_view", "analytics:pricing_view", "analytics:checkout_click"];
+const EVENTS = ["analytics:today_view", "analytics:pricing_view", "analytics:checkout_click", "analytics:chat_view", "analytics:journal_view", "analytics:audio_library_view", "analytics:community_view", "analytics:dashboard_view", "analytics:start_today", "analytics:start_audio", "analytics:start_chat", "analytics:start_journal"];
 const DAY_MS = 86_400_000;
 const dayKey = (date: Date) => date.toISOString().slice(0, 10);
 
@@ -64,6 +64,10 @@ export default async function AdminAnalyticsPage() {
     ["7-day returns (observed)", d7.size],
     ["Pricing unique users", unique(pricingViews)],
     ["Checkout intent users", unique(checkoutClicks)],
+    ["Audio library users", unique(data.filter(x => x.feature === "analytics:audio_library_view"))],
+    ["Community page users", unique(data.filter(x => x.feature === "analytics:community_view"))],
+    ["Journal page users", unique(data.filter(x => x.feature === "analytics:journal_view"))],
+    ["First-step selections", unique(data.filter(x => x.feature.startsWith("analytics:start_")))],
     ["Verified active paid users", paid],
     ["New registrations (30 days)", accounts],
   ] as const;
