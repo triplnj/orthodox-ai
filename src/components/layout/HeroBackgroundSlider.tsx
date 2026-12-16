@@ -10,22 +10,26 @@ import { useEffect, useRef, useState } from "react";
 const slides = [
   {
     label: "Monastery at sunrise",
-    image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Rila_Monastery_Sunrise.jpg?width=1920",
+    image: "https://upload.wikimedia.org/wikipedia/commons/e/e6/Rila_Monastery_Sunrise.jpg",
+    author: "Brianagervat", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
     source: "https://commons.wikimedia.org/wiki/File:Rila_Monastery_Sunrise.jpg",
   },
   {
     label: "Inside an Orthodox church",
-    image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/ChurchInterior.jpg?width=1920",
+    image: "https://upload.wikimedia.org/wikipedia/commons/d/d7/ChurchInterior.jpg",
+    author: "Farquhar82", license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
     source: "https://commons.wikimedia.org/wiki/File:ChurchInterior.jpg",
   },
   {
     label: "Censer and icon of Christ",
-    image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Censer_in_the_Church_of_the_Transfiguration%2C_Brus.jpg?width=1920",
+    image: "https://upload.wikimedia.org/wikipedia/commons/7/7b/Censer_in_the_Church_of_the_Transfiguration%2C_Brus.jpg",
+    author: "Bis-Serjetà?", license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
     source: "https://commons.wikimedia.org/wiki/File:Censer_in_the_Church_of_the_Transfiguration,_Brus.jpg",
   },
   {
     label: "Candles in an Orthodox church",
-    image: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Candles_in_ortodox_church.jpg?width=1920",
+    image: "https://upload.wikimedia.org/wikipedia/commons/9/94/Candles_in_ortodox_church.jpg",
+    author: "Biso", license: "CC BY 3.0", licenseUrl: "https://creativecommons.org/licenses/by/3.0/",
     source: "https://commons.wikimedia.org/wiki/File:Candles_in_ortodox_church.jpg",
   },
 ] as const;
@@ -70,8 +74,9 @@ export default function HeroBackgroundSlider({ children }: { children: React.Rea
 
       <div className="relative z-10 mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 pb-7 text-xs text-[#f2ece0]/85">
         <a href={slides[active].source} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">
-          Photo: {slides[active].label} · Wikimedia Commons
+          Photo: {slides[active].label} · {slides[active].author}
         </a>
+        <a href={slides[active].licenseUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">{slides[active].license} · Background cropped/darkened</a>
         <div className="flex items-center gap-3" aria-label="Background photographs">
           <button type="button" onClick={() => advance(-1)} aria-label="Previous photograph"
             className="rounded-full border border-white/40 bg-[#0c1520]/60 px-3 py-1.5 text-white hover:bg-[#263849] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
