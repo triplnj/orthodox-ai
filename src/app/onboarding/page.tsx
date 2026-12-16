@@ -9,6 +9,7 @@ export default function OnboardingPage() {
   const [spiritualGoal, setSpiritualGoal] = useState("build prayer habit");
   const [experienceLevel, setExperienceLevel] = useState("beginner");
   const [dailyTime, setDailyTime] = useState("10 minutes");
+  const [firstStep, setFirstStep] = useState<"today" | "chat" | "inner-life" | "scripture">("today");
 
   const submitting = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -42,7 +43,7 @@ export default function OnboardingPage() {
         return;
       }
 
-      router.push("/dashboard?verify=sent");
+      router.push(`/dashboard?start=${firstStep}`);
       router.refresh();
     } catch {
       setError("Network error while saving onboarding.");
@@ -162,12 +163,38 @@ export default function OnboardingPage() {
             </select>
           </div>
 
+          <fieldset>
+            <legend className="text-sm font-semibold text-gray-800">
+              What would you like to do first?
+            </legend>
+            <p className="mt-2 text-sm leading-6 text-gray-600">
+              Choose one small starting point. You can explore everything else later.
+            </p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              {[
+                { value: "today", title: "Follow today's readings", detail: "Prayer, Gospel and one reflection." },
+                { value: "chat", title: "Ask an Orthodox question", detail: "Explore one topic with source references." },
+                { value: "inner-life", title: "Listen to The Inner Life", detail: "An audio lesson and a practical step." },
+                { value: "scripture", title: "Start reading Scripture", detail: "A short, realistic reading plan." },
+              ].map(option => (
+                <label key={option.value} className={firstStep === option.value
+                  ? "cursor-pointer rounded-xl border-2 border-gray-950 bg-gray-50 p-4"
+                  : "cursor-pointer rounded-xl border border-gray-200 p-4 hover:border-gray-400"}>
+                  <input type="radio" name="firstStep" value={option.value} checked={firstStep === option.value}
+                    onChange={() => setFirstStep(option.value as typeof firstStep)} className="mr-2" />
+                  <span className="text-sm font-semibold text-gray-950">{option.title}</span>
+                  <span className="mt-2 block text-xs leading-5 text-gray-600">{option.detail}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
           <button
             type="submit"
             disabled={isSubmitting}
             className="w-full rounded-lg bg-gray-950 px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {isSubmitting ? "Saving..." : "Continue to Dashboard"}
+            {isSubmitting ? "Saving..." : "Choose my first step"}
           </button>
         </form>
       </section>
