@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { ReadError } from "@/components/layout/ReadError";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { CheckoutButton } from "@/components/billing/CheckoutButton";
 import { CustomerPortalButton } from "@/components/billing/CustomerPortalButton";
 import { productCopy } from "@/lib/productCopy";
@@ -295,12 +296,12 @@ function DashboardContent() {
             </h2>
             <div className="mt-5 divide-y divide-[#34475a] border-t border-[#34475a]">
               {[
-                { title: "The Church Fathers", subtitle: "Orthodox theology and patristics", href: "/blog", initial: "✝" },
-                { title: "The Inner Life", subtitle: "Original audio reflections", href: "/inner-life", initial: "♫" },
-                { title: "Prayer and Spiritual Practice", subtitle: "Learn · Practice · Reflect", href: "/prayers", initial: "✦" },
+                { title: "The Church Fathers", subtitle: "Orthodox theology and patristics", href: "/blog" },
+                { title: "The Inner Life", subtitle: "Original audio reflections", href: "/inner-life" },
+                { title: "Prayer and Spiritual Practice", subtitle: "Learn · Practice · Reflect", href: "/prayers" },
               ].map(item => (
                 <Link key={item.href} href={item.href} className="group flex items-center gap-4 py-4 text-[#fffaf1] hover:text-[#f5d38f]">
-                  <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-[#72573a] bg-gradient-to-br from-[#987246] to-[#372b27] font-serif text-2xl text-[#ffdf9c]">{item.initial}</span>
+                  <span className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-[#72573a] bg-[#372b27]"><Image src="/spas.png" alt="" width={56} height={56} className="h-full w-full object-cover" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold leading-6">{item.title}</span>
                     <span className="mt-1 block text-xs leading-5 text-[#b9c7d5]">{item.subtitle}</span>
