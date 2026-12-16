@@ -52,6 +52,7 @@ model User {
   communityReports           CommunityReport[]
   communityApplication       CommunityApplication?
   communityInvitations       CommunityInvitation[]
+  emailReminderPreference    EmailReminderPreference?
 
   @@map("users")
 }
@@ -657,4 +658,12 @@ model CommunityInvitation {
   acceptedAt DateTime?
   @@index([userId, status, createdAt])
   @@index([status, expiresAt])
+}
+
+model EmailReminderPreference {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  enabled   Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
 }
