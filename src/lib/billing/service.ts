@@ -199,7 +199,19 @@ export async function checkout(userId: string, provider: Provider) {
           !existing.providerCheckoutId || !existing.expiresAt || existing.expiresAt > new Date()) {
         throw new BillingError("A checkout is already pending; reconciliation is required before another purchase.");
       }
-      if (!await providers.checkoutClosed("LEMONSQUEEZY", existing.providerCheckoutId)) {
+      let closed = false;
+      let missing = false;
+      try {
+        closed = await providers.checkoutClosed("LEMONSQUEEZY", existing.providerCheckoutId);
+      } catch (error) {
+        // An expired OPEN checkout may disappear from Lemon's retrieve API.
+        // Treat 404 only as "missing", not as proof of closure or nonpayment.
+        // A second provider read must confirm 404, and the independent
+        // subscription + order checks below must both succeed before retiring.
+        if (!(error instanceof BillingError) || error.status !== 503) throw error;
+        missing = await providers.lemonCheckoutNotFound(existing.providerCheckoutId);
+      }
+      if (!closed && !missing) {
         throw new BillingError("The previous checkout is not confirmed closed; please contact billing support.");
       }
       const subscriptions = await inventory(tx, user);
@@ -214,7 +226,10 @@ export async function checkout(userId: string, provider: Provider) {
       await tx.billingCheckoutAttempt.updateMany({
         where: { id: existing.id, status: "OPEN" },
         data: { status: "RECONCILED", checkoutUrl: null,
-          recoveryLog: audit(existing.recoveryLog, "system", "Expired checkout confirmed closed; no linked subscription or matching provider order", "AUTO_RECONCILED") },
+          recoveryLog: audit(existing.recoveryLog, "system",
+            missing ? "Expired checkout no longer retrievable (404); independent subscription and order checks clear" :
+              "Expired checkout confirmed closed; no linked subscription or matching provider order",
+            missing ? "AUTO_RECONCILED_MISSING_CHECKOUT" : "AUTO_RECONCILED") },
       });
       // Do not create a new checkout while any other uncertain attempt exists.
       if (await tx.billingCheckoutAttempt.findFirst({ where: { userId, status: { in: pending } } })) {
