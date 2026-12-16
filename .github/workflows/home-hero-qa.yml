@@ -1,0 +1,25 @@
+name: Homepage daily hero QA
+on:
+  pull_request:
+    paths:
+      - 'src/app/page.tsx'
+      - 'src/components/layout/HeroBackgroundSlider.tsx'
+      - '.github/workflows/home-hero-qa.yml'
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Check changed files
+        run: npx eslint src/components/layout/HeroBackgroundSlider.tsx src/app/page.tsx
+      - name: TypeScript
+        run: npx tsc --noEmit
+      - name: Production build
+        run: npm run build
