@@ -1,0 +1,26 @@
+name: Dashboard visual QA
+on:
+  pull_request:
+    paths:
+      - 'src/app/dashboard/page.tsx'
+      - 'src/components/dashboard/DashboardHero.tsx'
+      - 'src/app/photo-credits/page.tsx'
+      - '.github/workflows/dashboard-visual-qa.yml'
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Check changed code
+        run: npx eslint src/app/dashboard/page.tsx src/components/dashboard/DashboardHero.tsx src/app/photo-credits/page.tsx
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Build
+        run: npm run build
