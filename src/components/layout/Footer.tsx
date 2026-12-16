@@ -35,6 +35,8 @@ export function Footer() {
             Refund Policy
           </Link>
 
+          <Link href="/photo-credits" className="inline-flex min-h-11 items-center py-2 hover:text-gray-950">Photo credits</Link>
+
           <Link href="/disclaimer" className="inline-flex min-h-11 items-center py-2 hover:text-gray-950">
             Disclaimer
           </Link>
