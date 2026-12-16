@@ -69,13 +69,17 @@ export default function HeroBackgroundSlider({ children }: { children: React.Rea
 
       {children}
 
-      <div className="relative z-10 flex justify-center gap-3 px-6 pb-7" role="group" aria-label="Background photographs">
+      <div className="relative z-10 flex items-center justify-center gap-1 px-6 pb-5" role="group" aria-label="Background photographs">
         {slides.map((slide, index) => (
           <button key={slide.source} type="button" onClick={() => setActive(index)}
             aria-label={`Show photograph ${index + 1}: ${slide.label}`}
             aria-pressed={active === index}
-            className={`h-2.5 w-2.5 rounded-full border border-white/80 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${active === index ? "bg-white" : "bg-transparent hover:bg-white/50"}`}
-          />
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-[-5px] focus-visible:outline-white"
+          >
+            <span aria-hidden="true"
+              className={`block h-2.5 w-2.5 shrink-0 rounded-full border border-white/90 transition-colors ${active === index ? "bg-white" : "bg-transparent"}`}
+            />
+          </button>
         ))}
       </div>
       <style jsx>{`
