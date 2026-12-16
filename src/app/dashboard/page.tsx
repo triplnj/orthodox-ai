@@ -243,7 +243,7 @@ function DashboardContent() {
 
         <div className="relative z-10 -mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[
-            { label: "Questions", value: String(stats.chatCount), subtitle: "Your chat messages", symbol: "chat" },
+            { label: "Chat messages", value: String(stats.chatCount), subtitle: "Your message history", symbol: "chat" },
             { label: isPro ? "Today" : "Free questions", value: isPro ? String(stats.todayChatUsage) : `${stats.todayChatUsage} / ${stats.freeDailyChatLimit}`, subtitle: isPro ? "Questions used today" : "Used from your one-time allowance", symbol: "book" },
             { label: "Journal", value: String(stats.journalCount), subtitle: "Your private reflections", symbol: "bookmark" },
             { label: "Available", value: String(stats.remainingQuestions), subtitle: "Questions remaining", symbol: "activity" },
