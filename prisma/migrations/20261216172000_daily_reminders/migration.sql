@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS "DailyReminderPreference" (
   "enabled" BOOLEAN NOT NULL DEFAULT FALSE,
   "consentedAt" TIMESTAMP(3),
   "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "unsubscribeTokenHash" TEXT UNIQUE NOT NULL
+  "unsubscribeToken" TEXT UNIQUE NOT NULL
 );
 CREATE TABLE IF NOT EXISTS "DailyReminderDelivery" (
   "id" TEXT PRIMARY KEY,
