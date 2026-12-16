@@ -5,19 +5,19 @@ import { useEffect, useRef, useState } from "react";
 const photos = [
   {
     label: "Rila Monastery courtyard",
-    src: "https://commons.wikimedia.org/wiki/Special:FilePath/2016-07-31_Bulgaria%2C_Rila_Monastery_DSC_9184_DxO_2.jpg?width=1920",
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/2016-07-31_Bulgaria%2C_Rila_Monastery_DSC_9184_DxO_2.jpg/1920px-2016-07-31_Bulgaria%2C_Rila_Monastery_DSC_9184_DxO_2.jpg",
   },
   {
     label: "Orthodox monastery at sunrise",
-    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Rila_Monastery_Sunrise.jpg?width=1920",
+    src: "https://upload.wikimedia.org/wikipedia/commons/e/e6/Rila_Monastery_Sunrise.jpg",
   },
   {
     label: "Rakovica Monastery church",
-    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Manastir_Rakovica%2C_unutra%C5%A1njost_crkve_i_ikonostas.jpg?width=1920",
+    src: "https://upload.wikimedia.org/wikipedia/commons/5/53/Manastir_Rakovica%2C_unutra%C5%A1njost_crkve_i_ikonostas.jpg",
   },
   {
     label: "Orthodox church candles",
-    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Candles_in_ortodox_church.jpg?width=1920",
+    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Candles_in_ortodox_church.jpg/1920px-Candles_in_ortodox_church.jpg",
   },
 ] as const;
 
