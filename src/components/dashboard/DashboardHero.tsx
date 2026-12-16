@@ -1,0 +1,83 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+const photos = [
+  {
+    label: "Rila Monastery courtyard",
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/2016-07-31_Bulgaria%2C_Rila_Monastery_DSC_9184_DxO_2.jpg?width=1920",
+  },
+  {
+    label: "Orthodox monastery at sunrise",
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Rila_Monastery_Sunrise.jpg?width=1920",
+  },
+  {
+    label: "Rakovica Monastery church",
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Manastir_Rakovica%2C_unutra%C5%A1njost_crkve_i_ikonostas.jpg?width=1920",
+  },
+  {
+    label: "Orthodox church candles",
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Candles_in_ortodox_church.jpg?width=1920",
+  },
+] as const;
+
+export default function DashboardHero({ name }: { name: string | null | undefined }) {
+  const [selected, setSelected] = useState(0);
+  const dayRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const syncDay = () => {
+      const utcDay = Math.floor(Date.now() / 86_400_000);
+      if (dayRef.current !== utcDay) {
+        dayRef.current = utcDay;
+        setSelected(utcDay % photos.length);
+      }
+    };
+    syncDay();
+    const interval = window.setInterval(syncDay, 30_000);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  return (
+    <section aria-label="Dashboard introduction" className="relative isolate min-h-[330px] overflow-hidden border-b border-white/10 bg-[#14202d] text-[#fff8ec] sm:min-h-[370px]">
+      <div className="absolute inset-0 -z-10" aria-hidden="true">
+        {photos.map((photo, index) => (
+          <div key={photo.src}
+            className={`dashboard-hero-photo absolute inset-0 bg-cover bg-center transition-opacity duration-[1300ms] ${selected === index ? "opacity-100" : "opacity-0"}`}
+            style={{ backgroundImage: `url("${photo.src}")` }}
+          />
+        ))}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#08121d]/90 via-[#0b1722]/55 to-[#0b1722]/30" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0b1621]/75 via-transparent to-[#0b1621]/15" />
+      </div>
+      <div className="mx-auto flex min-h-[300px] max-w-7xl flex-col justify-center px-6 py-14 sm:min-h-[345px] sm:px-10">
+        <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#ead9b3]">Your OrthodoxAI Dashboard</p>
+        <h1 className="max-w-3xl font-serif text-4xl font-semibold tracking-tight text-[#fff8ed] drop-shadow-lg sm:text-5xl">
+          Welcome back{name ? `, ${name.trim().split(/\s+/)[0]}` : ""}
+        </h1>
+        <p className="mt-4 max-w-xl text-base leading-7 text-[#f7eee2] drop-shadow-md sm:text-lg">
+          Continue your daily spiritual journey in the Orthodox tradition.
+        </p>
+      </div>
+      <div className="absolute inset-x-0 bottom-3 flex justify-center gap-1" role="group" aria-label="Dashboard background photographs">
+        {photos.map((photo, index) => (
+          <button key={photo.src} type="button"
+            onClick={() => setSelected(index)}
+            aria-label={`Show background ${index + 1}: ${photo.label}`}
+            aria-pressed={selected === index}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-white">
+            <span aria-hidden="true" className={`block h-2.5 w-2.5 shrink-0 rounded-full border border-white transition-colors ${selected === index ? "bg-white" : "bg-transparent"}`} />
+          </button>
+        ))}
+      </div>
+      <style jsx>{`
+        @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+          .dashboard-hero-photo { background-attachment: fixed; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .dashboard-hero-photo { transition: none; }
+        }
+      `}</style>
+    </section>
+  );
+}
