@@ -6,6 +6,18 @@ const events = {
   today_view: "analytics:today_view",
   pricing_view: "analytics:pricing_view",
   checkout_click: "analytics:checkout_click",
+  app_visit: "analytics:app_visit",
+  chat_view: "analytics:chat_view",
+  scripture_view: "analytics:scripture_view",
+  inner_life_view: "analytics:inner_life_view",
+  onboarding_choice_today: "analytics:onboarding_choice_today",
+  onboarding_choice_chat: "analytics:onboarding_choice_chat",
+  onboarding_choice_scripture: "analytics:onboarding_choice_scripture",
+  onboarding_choice_inner_life: "analytics:onboarding_choice_inner_life",
+  first_step_open_today: "analytics:first_step_open_today",
+  first_step_open_chat: "analytics:first_step_open_chat",
+  first_step_open_scripture: "analytics:first_step_open_scripture",
+  first_step_open_inner_life: "analytics:first_step_open_inner_life",
 } as const;
 
 export async function POST(request: Request) {
@@ -53,8 +65,11 @@ export async function POST(request: Request) {
   const start = new Date();
   start.setUTCHours(0, 0, 0, 0);
   const feature = events[event as keyof typeof events];
+  // First-step selection is recorded only once per account; daily page views
+  // and first-step click events remain limited to one per UTC day.
+  const lifetimeEvent = feature.startsWith("analytics:onboarding_choice_");
   const existing = await prisma.usageLog.findFirst({
-    where: { userId: user.id, feature, createdAt: { gte: start } },
+    where: { userId: user.id, feature, ...(lifetimeEvent ? {} : { createdAt: { gte: start } }) },
     select: { id: true },
   });
   if (!existing) {

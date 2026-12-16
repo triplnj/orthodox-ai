@@ -4,7 +4,12 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-const EVENTS = ["analytics:today_view", "analytics:pricing_view", "analytics:checkout_click"];
+const STARTS = ["today", "chat", "scripture", "inner_life"] as const;
+const EVENTS = [
+  "analytics:today_view", "analytics:pricing_view", "analytics:checkout_click",
+  "analytics:app_visit", "analytics:chat_view", "analytics:scripture_view", "analytics:inner_life_view",
+  ...STARTS.flatMap(step => [`analytics:onboarding_choice_${step}`, `analytics:first_step_open_${step}`]),
+];
 const DAY_MS = 86_400_000;
 const dayKey = (date: Date) => date.toISOString().slice(0, 10);
 
@@ -57,6 +62,37 @@ export default async function AdminAnalyticsPage() {
     const date = dayKey(new Date(start.getTime() + i * DAY_MS));
     return { date, today: daily.get(date)?.size ?? 0 };
   });
+  const chosenEvents = data.filter(log => log.feature.startsWith("analytics:onboarding_choice_"));
+  const clickedEvents = data.filter(log => log.feature.startsWith("analytics:first_step_open_"));
+  const chosenIds = new Set(chosenEvents.map(log => log.userId));
+  const clickedIds = new Set(clickedEvents.map(log => log.userId));
+  const visits = data.filter(log => log.feature === "analytics:app_visit");
+  const visitsByUser = new Map<string, Set<string>>();
+  for (const log of visits) {
+    const days = visitsByUser.get(log.userId) ?? new Set<string>();
+    days.add(dayKey(log.createdAt));
+    visitsByUser.set(log.userId, days);
+  }
+  const signupDays = new Map<string, string>();
+  for (const log of chosenEvents) {
+    if (!signupDays.has(log.userId) || dayKey(log.createdAt) < signupDays.get(log.userId)!) {
+      signupDays.set(log.userId, dayKey(log.createdAt));
+    }
+  }
+  const eligibilityCutoffD1 = dayKey(new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate() - 1)));
+  const eligibilityCutoffD7 = dayKey(new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate() - 7)));
+  const cohorts = [...signupDays.entries()];
+  const d1Eligible = cohorts.filter(([, first]) => first <= eligibilityCutoffD1);
+  const d7Eligible = cohorts.filter(([, first]) => first <= eligibilityCutoffD7);
+  const returnedOn = ([id, first]: [string, string], offset: number) => {
+    const date = dayKey(new Date(Date.parse(first + "T00:00:00Z") + offset * DAY_MS));
+    return visitsByUser.get(id)?.has(date) ?? false;
+  };
+  const onboardingChoices = STARTS.map(step => ({
+    name: step.replace("_", " "),
+    chosen: unique(chosenEvents.filter(log => log.feature === `analytics:onboarding_choice_${step}`)),
+    clicked: unique(clickedEvents.filter(log => log.feature === `analytics:first_step_open_${step}`)),
+  }));
   const cards = [
     ["Today unique users", unique(todayViews)],
     ["Today returning users", returners.size],
@@ -66,6 +102,10 @@ export default async function AdminAnalyticsPage() {
     ["Checkout intent users", unique(checkoutClicks)],
     ["Verified active paid users", paid],
     ["New registrations (30 days)", accounts],
+    ["Users selecting a first activity", chosenIds.size],
+    ["Users clicking a first activity", [...clickedIds].filter(id => chosenIds.has(id)).length],
+    ["D1 app return (eligible cohort)", `${d1Eligible.filter(row => returnedOn(row,1)).length}/${d1Eligible.length}`],
+    ["D7 app return (eligible cohort)", `${d7Eligible.filter(row => returnedOn(row,7)).length}/${d7Eligible.length}`],
   ] as const;
   return <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
     <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Administrator only</p>
@@ -75,6 +115,19 @@ export default async function AdminAnalyticsPage() {
       <div key={label} className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
         <p className="text-sm text-gray-600">{label}</p><p className="mt-2 text-3xl font-semibold tabular-nums">{value}</p>
       </div>)}</div>
+    <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6">
+      <h2 className="text-xl font-semibold">First-five-minutes activation</h2>
+      <p className="mt-2 text-sm text-gray-600">Selections and first-step clicks by signed-in non-admin users over the last 30 days. A click measures intent, not successful completion of the activity.</p>
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <thead><tr><th className="py-2">Starting activity</th><th className="py-2">Selected</th><th className="py-2">Clicked</th></tr></thead>
+          <tbody>{onboardingChoices.map(row => <tr key={row.name} className="border-t border-gray-100">
+            <td className="py-3 capitalize">{row.name}</td><td>{row.chosen}</td><td>{row.clicked}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+      <p className="mt-4 text-sm text-gray-600">D1 and D7 mean a visit to a core OrthodoxAI page exactly 1 or 7 UTC calendar days after the onboarding choice. Cohorts without enough elapsed days are excluded. Values are observed counts, not estimates.</p>
+    </section>
     <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6">
       <h2 className="text-xl font-semibold">Daily Today engagement</h2>
       <div className="mt-4 max-h-96 overflow-auto">
