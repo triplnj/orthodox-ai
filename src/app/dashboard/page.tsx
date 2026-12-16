@@ -7,6 +7,7 @@ import Link from "next/link";
 import { CheckoutButton } from "@/components/billing/CheckoutButton";
 import { CustomerPortalButton } from "@/components/billing/CustomerPortalButton";
 import { productCopy } from "@/lib/productCopy";
+import { recordAnalyticsEvent } from "@/components/analytics/ActivityTracker";
 
 type DashboardData = {
   user: {
@@ -229,7 +230,7 @@ function DashboardContent() {
             <p className="mt-3 max-w-2xl text-sm leading-7 text-gray-700">{firstStep.description}</p>
             {!user.emailVerified && <p className="mt-3 text-sm text-amber-800">Please verify your email before using the chat or member-only features.</p>}
             <div className="mt-5 flex flex-wrap items-center gap-5">
-              <Link href={firstStep.href} className="inline-block rounded-lg bg-gray-950 px-5 py-3 text-sm font-semibold text-white hover:bg-gray-800">{firstStep.action}</Link>
+              <Link href={firstStep.href} onClick={() => { if (start) void recordAnalyticsEvent(`first_step_open_${start.replace("-", "_")}`); }} className="inline-block rounded-lg bg-gray-950 px-5 py-3 text-sm font-semibold text-white hover:bg-gray-800">{firstStep.action}</Link>
               <Link href="/dashboard" className="text-sm font-semibold underline underline-offset-4">Explore dashboard instead</Link>
             </div>
             <p className="mt-4 text-xs text-gray-500">No purchase is required to begin. Try one small step today.</p>
