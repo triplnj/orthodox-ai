@@ -9,6 +9,7 @@ import { CustomerPortalButton } from "@/components/billing/CustomerPortalButton"
 import { productCopy } from "@/lib/productCopy";
 import { recordAnalyticsEvent } from "@/components/analytics/ActivityTracker";
 import { DailyReminderPreference } from "@/components/settings/DailyReminderPreference";
+import DashboardHero from "@/components/dashboard/DashboardHero";
 
 type DashboardData = {
   user: {
@@ -238,135 +239,99 @@ function DashboardContent() {
             <div className="mt-5"><DailyReminderPreference compact /></div>
           </section>
         )}
-        <section className="grid gap-8 lg:grid-cols-[1fr_0.85fr] lg:items-start">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-wide text-gray-300">
-              Dashboard
-            </p>
+        <DashboardHero name={user.name} />
 
-            <h1 className="mt-3 text-4xl font-bold tracking-tight text-white">
-              Welcome {user.name ? `, ${user.name}` : ""}.
-            </h1>
-
-            <p className="mt-4 max-w-3xl text-base leading-7 text-gray-200">
-              Use your dashboard to continue your daily OrthodoxAI rhythm: prayer,
-              Scripture, fasting, reflection, journaling, and conversation history.
-            </p>
-
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link
-                href="/today"
-                className="rounded-lg bg-white px-6 py-3 text-center text-sm font-semibold text-gray-950 hover:bg-gray-100"
-              >
-                Start today
-              </Link>
-
-              <Link
-                href="/chat"
-                className="rounded-lg border border-white/30 px-6 py-3 text-center text-sm font-semibold text-white hover:bg-white/10"
-              >
-                Ask OrthodoxAI
-              </Link>
-
-              <Link
-                href="/account"
-                className="rounded-lg border border-white/30 px-6 py-3 text-center text-sm font-semibold text-white hover:bg-white/10"
-              >
-                Account
-              </Link>
+        <div className="relative z-10 -mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {[
+            { label: "Questions", value: String(stats.chatCount), subtitle: "Your chat messages", symbol: "chat" },
+            { label: isPro ? "Today" : "Free questions", value: isPro ? String(stats.todayChatUsage) : `${stats.todayChatUsage} / ${stats.freeDailyChatLimit}`, subtitle: isPro ? "Questions used today" : "Used from your one-time allowance", symbol: "book" },
+            { label: "Journal", value: String(stats.journalCount), subtitle: "Your private reflections", symbol: "bookmark" },
+            { label: "Available", value: String(stats.remainingQuestions), subtitle: "Questions remaining", symbol: "activity" },
+          ].map(stat => (
+            <div key={stat.label} className="flex items-center gap-4 rounded-2xl border border-[#34475a] bg-[#152330] p-5 text-[#f8f4eb] shadow-xl">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#34455b]/70 text-[#f6d18b]" aria-hidden="true">
+                {stat.symbol === "chat" ? (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-7 w-7"><path d="M20 11.5c0 4.2-3.6 7.5-8 7.5-1 0-2-.2-2.9-.5L4 20l1.5-4C4.6 14.7 4 13.2 4 11.5 4 7.4 7.6 4 12 4s8 3.4 8 7.5Z"/><path d="M8 12h.1M12 12h.1M16 12h.1"/></svg>
+                ) : stat.symbol === "book" ? (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-7 w-7"><path d="M12 6c-3.5-2.7-7-2.5-9-1.5v14c3-1 6-.7 9 1 3-1.7 6-2 9-1v-14c-2-1-5.5-1.2-9 1.5ZM12 6v13.5"/></svg>
+                ) : stat.symbol === "bookmark" ? (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-7 w-7"><path d="M6 3h12v18l-6-4-6 4V3Z"/></svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-7 w-7"><path d="M3 20h18M5 17h3v3H5zM11 12h3v8h-3zM17 6h3v14h-3z"/></svg>
+                )}
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-[#eee5d7]">{stat.label}</p>
+                <p className="mt-1 text-2xl font-semibold tabular-nums">{stat.value}</p>
+                <p className="mt-1 text-xs leading-5 text-[#c8d3df]">{stat.subtitle}</p>
+              </div>
             </div>
-          </div>
+          ))}
+        </div>
 
-          <div
-            className={
-              isPro
-                ? "rounded-2xl border border-green-300 bg-green-50 p-6 text-green-950"
-                : "rounded-2xl border border-gray-200 bg-white p-6 text-gray-950 shadow-sm"
-            }
-          >
-            <p
-              className={
-                isPro
-                  ? "text-sm font-semibold uppercase tracking-wide text-green-700"
-                  : "text-sm font-semibold uppercase tracking-wide text-gray-500"
-              }
-            >
-              Current plan
-            </p>
-
-            <h2 className="mt-3 text-3xl font-bold">
-              {user.adminAccess ? "Admin" : isPro ? "OrthodoxAI Pro" : "Free"}
-            </h2>
-
-            <p
-              className={
-                isPro
-                  ? "mt-3 text-sm leading-6 text-green-900"
-                  : "mt-3 text-sm leading-6 text-gray-600"
-              }
-            >
-              {user.adminAccess
-                ? `Administrator access is active. You have ${stats.remainingQuestions} chat questions remaining today and access to all tools.`
-                : isPro
-                ? `Your Pro access is active. You have ${stats.remainingQuestions} chat questions remaining today and access to Pro tools.`
-                : `You have ${stats.remainingFreeQuestions} of your 3 total free questions remaining. They do not reset daily.`}
-            </p>
-
-            {!isPro && (
-              <p className="mt-2 text-sm text-gray-500">
-                Pro plan: $7.99/month · Early access pricing · Cancel anytime.
+        <section className="mt-7 grid gap-6 lg:grid-cols-[1.7fr_1fr]">
+          <article className="relative isolate flex min-h-[340px] flex-col justify-between overflow-hidden rounded-2xl border border-[#445568] bg-[#132333] p-7 text-[#fffaf1] shadow-xl sm:p-9">
+            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-cover bg-center opacity-60"
+              style={{backgroundImage: 'url("https://commons.wikimedia.org/wiki/Special:FilePath/Rila_Monastery_Sunrise.jpg?width=1200")'}} />
+            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0d1b29]/95 via-[#112333]/75 to-[#0c1b28]/15" />
+            <div>
+              <p className="flex items-center gap-2 font-serif text-2xl font-semibold">
+                <span aria-hidden="true" className="text-[#f0c675]">✦</span> OrthodoxAI Today
               </p>
-            )}
+              <h2 className="mt-7 max-w-lg font-serif text-3xl font-bold sm:text-4xl">{dailyRhythm.title}</h2>
+              <p className="mt-4 max-w-lg text-base leading-7 text-[#f2eae0]">{dailyRhythm.subtitle}</p>
+            </div>
+            <Link href="/today" className="mt-8 inline-flex w-fit items-center gap-3 rounded-xl bg-[#ebc477] px-6 py-3 text-sm font-semibold text-[#101923] hover:bg-[#ffe0a0]">
+              Open Today’s Reflection <span aria-hidden="true">→</span>
+            </Link>
+          </article>
 
-            <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-              {user.adminAccess ? null : isPro ? <CustomerPortalButton paddleSandbox={user.id === "qa_patristic_20261109"} paddleLive={user.billingProvider === "PADDLE"} /> : <CheckoutButton />}
+          <article className="rounded-2xl border border-[#34475a] bg-[#152330] p-6 text-[#f8f4eb] shadow-xl sm:p-8">
+            <h2 className="flex items-center gap-3 font-serif text-2xl font-semibold">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-7 w-7 text-[#eac47e]">
+                <path d="m12 3 9 5-9 5-9-5 9-5Zm-9 10 9 5 9-5M3 18l9 4 9-4" />
+              </svg>
+              Continue Learning
+            </h2>
+            <div className="mt-5 divide-y divide-[#34475a] border-t border-[#34475a]">
+              {[
+                { title: "The Church Fathers", subtitle: "Orthodox theology and patristics", href: "/blog", initial: "✝" },
+                { title: "The Inner Life", subtitle: "Original audio reflections", href: "/inner-life", initial: "♫" },
+                { title: "Prayer and Spiritual Practice", subtitle: "Learn · Practice · Reflect", href: "/prayers", initial: "✦" },
+              ].map(item => (
+                <Link key={item.href} href={item.href} className="group flex items-center gap-4 py-4 text-[#fffaf1] hover:text-[#f5d38f]">
+                  <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-[#72573a] bg-gradient-to-br from-[#987246] to-[#372b27] font-serif text-2xl text-[#ffdf9c]">{item.initial}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold leading-6">{item.title}</span>
+                    <span className="mt-1 block text-xs leading-5 text-[#b9c7d5]">{item.subtitle}</span>
+                  </span>
+                  <span aria-hidden="true" className="text-2xl text-[#b7c8d8] group-hover:translate-x-1 group-hover:text-[#f5d38f]">›</span>
+                </Link>
+              ))}
+            </div>
+          </article>
+        </section>
 
-              <Link
-                href="/pricing"
-                className="rounded-lg border border-gray-300 bg-white px-6 py-3 text-center text-sm font-semibold text-gray-800 hover:border-gray-950"
-              >
-                Pricing
-              </Link>
+        <section className="mt-7 rounded-2xl border border-[#34475a] bg-[#152330] p-6 text-[#f8f4eb]">
+          <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#d1bb8d]">Current plan</p>
+              <h2 className="mt-2 font-serif text-2xl font-semibold">{user.adminAccess ? "Administrator · Full Access" : isPro ? "Full Access" : "Free"}</h2>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-[#cbd5e0]">
+                {user.adminAccess
+                  ? "Administrator access is active. All OrthodoxAI tools are available."
+                  : isPro
+                    ? "Your paid subscription is active. Manage your membership or continue learning."
+                    : `You have ${stats.remainingFreeQuestions} of your ${stats.freeDailyChatLimit} one-time free questions remaining.`}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              {user.adminAccess ? <Link href="/admin/analytics" className="rounded-lg border border-white/30 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">Admin analytics</Link> :
+                isPro ? <CustomerPortalButton paddleSandbox={user.id === "qa_patristic_20261109"} paddleLive={user.billingProvider === "PADDLE"} /> : <CheckoutButton />}
+              <Link href="/pricing" className="rounded-lg border border-white/30 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">Pricing</Link>
             </div>
           </div>
         </section>
-
-        {user.adminAccess && (
-          <div className="mt-6"><Link href="/admin/analytics" className="inline-flex rounded-lg border border-white/40 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">View 30-day activation analytics</Link></div>
-        )}
-        <section className="mt-10 grid gap-5 md:grid-cols-3">
-          <div className="rounded-2xl border border-gray-200 bg-white p-6 text-gray-950 shadow-sm">
-            <p className="text-sm font-semibold uppercase tracking-wide text-gray-500">
-              Chat messages
-            </p>
-
-            <p className="mt-3 text-3xl font-bold">{stats.chatCount}</p>
-          </div>
-
-          <div className="rounded-2xl border border-gray-200 bg-white p-6 text-gray-950 shadow-sm">
-            <p className="text-sm font-semibold uppercase tracking-wide text-gray-500">
-              Journal entries
-            </p>
-
-            <p className="mt-3 text-3xl font-bold">{stats.journalCount}</p>
-          </div>
-
-          <div className="rounded-2xl border border-gray-200 bg-white p-6 text-gray-950 shadow-sm">
-            <p className="text-sm font-semibold uppercase tracking-wide text-gray-500">
-              {isPro ? "Chat usage today" : "Free questions used (total)"}
-            </p>
-
-            <p className="mt-3 text-3xl font-bold">
-              {stats.todayChatUsage}
-              {!isPro && (
-                <span className="text-base font-medium text-gray-500">
-                  /{stats.freeDailyChatLimit}
-                </span>
-              )}
-            </p>
-          </div>
-        </section>
-
         <section aria-labelledby="explore-fathers-heading" className="mt-10 rounded-2xl border border-amber-200/30 bg-white p-6 text-gray-950 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">
             Explore OrthodoxAI
