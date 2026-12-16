@@ -23,6 +23,8 @@ import {
 
 
 export type PgPassageMatch = {
+  archiveIdentifier: string;
+
   authorName: string;
 
   candidateWorkTitles: string[];
@@ -627,6 +629,8 @@ export async function searchPgPassages(
       rawMatches
     ) {
       allResults.push({
+        archiveIdentifier,
+
         authorName:
           plan.authorName,
 
