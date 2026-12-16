@@ -254,6 +254,23 @@ export async function lemonOrdersSince(email: string, since: Date): Promise<bool
   throw new BillingError("Provider order inventory exceeded safe pagination bounds.", 503);
 }
 
+/**
+ * A 404 from Lemon is evidence that this checkout resource is no longer
+ * retrievable, NOT proof of payment status or closure. Only the expired OPEN
+ * checkout path may use this signal, after separate subscription/order checks.
+ * Admin recovery must continue to require positive closure evidence.
+ */
+export async function lemonCheckoutNotFound(id: string): Promise<boolean> {
+  const response = await providerRequest(() => fetch(
+    `https://api.lemonsqueezy.com/v1/checkouts/${encodeURIComponent(id)}`, {
+      cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10000),
+      headers: { Accept: "application/vnd.api+json",
+        Authorization: `Bearer ${required("LEMONSQUEEZY_API_KEY")}` },
+    }));
+  if (response.status === 404) return true;
+  if (!response.ok) throw new BillingError("Billing provider request failed; billing state remains protected.", 503);
+  return false;
+}
 export async function checkoutClosed(provider: Provider, id: string): Promise<boolean> {
   if (provider === "STRIPE") {
     const session = await getStripe().checkout.sessions.retrieve(id, {}, { timeout: 10000, maxNetworkRetries: 0 });

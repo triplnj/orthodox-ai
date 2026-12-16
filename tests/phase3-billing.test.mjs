@@ -26,7 +26,7 @@ function harness({ initialUser = user(), subscriptions = [] } = {}) {
   let sequence = 0, queue = Promise.resolve();
   const remote = new Map(subscriptions.map(s => [`${s.provider}:${s.providerSubscriptionId}`, structuredClone(s)]));
   const options = { outage: false, providerOutage: null, cancelFailure: null, cancellationIneffective: false, debt: false,
-    unknownCheckout: false, checkoutClosed: false, failReceipt: false, signedIn: true };
+    unknownCheckout: false, checkoutClosed: false, missingCheckout: false, paidOrder: false, failReceipt: false, signedIn: true };
   function model(key) {
     return {
       findUnique: async ({ where }) => structuredClone(state[key].find(row => matches(row, where)) ?? null),
@@ -80,7 +80,12 @@ function harness({ initialUser = user(), subscriptions = [] } = {}) {
     assertNoDebt: async () => { if (options.debt) throw new Error("Pending payment"); },
     createCheckout: async (provider, _user, id) => { calls.push(`checkout:${provider}`); if (options.unknownCheckout) throw new Error("Unknown result");
       return { id, url: "https://checkout.example/hosted", expiresAt: new Date(Date.now() + DAY), customerId: provider === "STRIPE" ? "STRIPE-customer" : null }; },
-    checkoutClosed: async () => options.checkoutClosed,
+    checkoutClosed: async () => {
+      if (options.missingCheckout) throw new actual.BillingError("Provider request failed", 503);
+      return options.checkoutClosed;
+    },
+    lemonCheckoutNotFound: async () => options.missingCheckout,
+    lemonOrdersSince: async () => options.paidOrder,
     portal: async provider => `https://portal.example/${provider}`,
   };
   // Override only I/O functions; use the real BillingError and terminal rules.
@@ -182,6 +187,32 @@ test("concurrent cross-provider checkout creates only one hosted checkout", asyn
 test("valid open checkout is reused", async () => {
   const h = harness(); assert.deepEqual(await h.service.checkout("u", "LEMONSQUEEZY"), await h.service.checkout("u", "LEMONSQUEEZY"));
   assert.equal(h.calls.filter(c => c.startsWith("checkout:")).length, 1);
+});
+test("expired OPEN Lemon checkout missing with no payment is reconciled and new checkout opens", async () => {
+  const h = harness(); h.options.missingCheckout = true;
+  h.state.attempts.push({ id: "old", userId: "u", provider: "LEMONSQUEEZY", status: "OPEN",
+    providerCheckoutId: "missing", checkoutUrl: "https://checkout.example/old",
+    expiresAt: new Date(0), createdAt: new Date(0), recoveryLog: null });
+  const result = await h.service.checkout("u", "LEMONSQUEEZY");
+  assert.match(result.url, /checkout.example/);
+  assert.equal(h.state.attempts[0].status, "RECONCILED");
+  assert.equal(h.state.attempts[0].recoveryLog.at(-1).action, "AUTO_RECONCILED_MISSING_CHECKOUT");
+  assert.equal(h.state.attempts[1].status, "OPEN");
+});
+test("missing checkout stays fenced when matching provider order exists", async () => {
+  const h = harness(); h.options.missingCheckout = true; h.options.paidOrder = true;
+  h.state.attempts.push({ id: "old", userId: "u", provider: "LEMONSQUEEZY", status: "OPEN",
+    providerCheckoutId: "missing", expiresAt: new Date(0), createdAt: new Date(0) });
+  await assert.rejects(h.service.checkout("u", "LEMONSQUEEZY"), /possible payment/);
+  assert.equal(h.state.attempts[0].status, "OPEN");
+  assert.equal(h.calls.filter(c => c.startsWith("checkout:")).length, 0);
+});
+test("nonexpired missing checkout is not silently retired", async () => {
+  const h = harness(); h.options.missingCheckout = true;
+  h.state.attempts.push({ id: "old", userId: "u", provider: "LEMONSQUEEZY", status: "OPEN",
+    providerCheckoutId: "missing", expiresAt: new Date(Date.now() + DAY), createdAt: new Date() });
+  await assert.rejects(h.service.checkout("u", "LEMONSQUEEZY"), /pending/);
+  assert.equal(h.state.attempts[0].status, "OPEN");
 });
 test("unknown checkout remains fenced despite expired local timer", async () => {
   const h = harness(); h.options.unknownCheckout = true; await assert.rejects(h.service.checkout("u", "LEMONSQUEEZY"));
@@ -356,6 +387,12 @@ test("provider timeouts become controlled outage errors", async () => {
 test("an open Stripe checkout remains fenced regardless of local expiration", async () => {
   const h = providerHarness(); assert.equal(await h.adapter.checkoutClosed("STRIPE", "checkout"), false);
   h.stripe.checkout.sessions.retrieve = async () => ({ status: "expired" }); assert.equal(await h.adapter.checkoutClosed("STRIPE", "checkout"), true);
+});
+test("Lemon checkout 404 is recognizable only as missing, never confirmed closed", async t => {
+  const h = providerHarness();
+  t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 404 }));
+  assert.equal(await h.adapter.lemonCheckoutNotFound("missing"), true);
+  await assert.rejects(h.adapter.checkoutClosed("LEMONSQUEEZY", "missing"), /billing state remains protected/);
 });
 test("Lemon expired checkout recovery requires a fresh provider expiration value", async t => {
   const h = providerHarness(); t.mock.method(globalThis, "fetch", async () => Response.json({ data: { id: "checkout", attributes: {} } }));
