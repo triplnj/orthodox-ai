@@ -667,7 +667,7 @@ model DailyReminderPreference {
   enabled              Boolean  @default(false)
   consentedAt          DateTime?
   updatedAt            DateTime @updatedAt
-  unsubscribeTokenHash String   @unique
+  unsubscribeToken String   @unique
 }
 
 model DailyReminderDelivery {
