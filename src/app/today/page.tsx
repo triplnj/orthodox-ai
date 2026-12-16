@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { getCurrentUser } from "@/lib/auth";
+import { DailyReminderPreference } from "@/components/settings/DailyReminderPreference";
 import { ChatBox } from "@/components/chat/ChatBox";
 import { productCopy } from "@/lib/productCopy";
 import { dailyOhridHomilyFor } from "@/lib/ohridHomily";
@@ -12,6 +14,7 @@ export const dynamic = "force-dynamic";
 const jesusPrayer = "Lord Jesus Christ, Son of God, have mercy on me, a sinner.";
 
 export default async function TodayPage() {
+  const user = await getCurrentUser();
   const now = new Date();
   const formatCalendarDate = (date: Date) => new Intl.DateTimeFormat("en-US", {
     timeZone: "UTC", month: "long", day: "numeric", year: "numeric",
@@ -50,6 +53,8 @@ export default async function TodayPage() {
           </a>
         </div>
       </section>
+
+      {user && <div className="mt-4"><DailyReminderPreference compact /></div>}
 
       <nav aria-label="Today sections" className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {[
