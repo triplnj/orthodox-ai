@@ -100,9 +100,19 @@ const quickActions = [
   },
 ];
 
+const firstStepOptions = {
+  today: { title: "Follow today's readings", description: "Begin with today's prayer, Scripture and a short reflection.", href: "/today", action: "Open OrthodoxAI Today" },
+  chat: { title: "Ask your first question", description: "Explore a question about Orthodox Christian life. Free questions are limited.", href: "/chat", action: "Ask OrthodoxAI" },
+  "inner-life": { title: "Listen to The Inner Life", description: "Begin with an original audio reflection and one practical exercise.", href: "/inner-life", action: "Browse audio lessons" },
+  scripture: { title: "Start reading Scripture", description: "Build a manageable rhythm of Scripture reading.", href: "/scripture", action: "Explore Scripture" },
+} as const;
+
 function DashboardContent() {
   const searchParams = useSearchParams();
   const verifySent = searchParams.get("verify") === "sent";
+  const start = searchParams.get("start");
+  const firstStep = start && Object.hasOwn(firstStepOptions, start)
+    ? firstStepOptions[start as keyof typeof firstStepOptions] : null;
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -212,6 +222,19 @@ function DashboardContent() {
           </section>
         )}
 
+        {firstStep && (
+          <section aria-labelledby="first-step-heading" className="mb-8 rounded-2xl border border-white/30 bg-white p-6 text-gray-950 shadow-sm sm:p-8">
+            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">YOUR FIRST FIVE MINUTES</p>
+            <h2 id="first-step-heading" className="mt-2 text-2xl font-bold">{firstStep.title}</h2>
+            <p className="mt-3 max-w-2xl text-sm leading-7 text-gray-700">{firstStep.description}</p>
+            {!user.emailVerified && <p className="mt-3 text-sm text-amber-800">Please verify your email before using the chat or member-only features.</p>}
+            <div className="mt-5 flex flex-wrap items-center gap-5">
+              <Link href={firstStep.href} className="inline-block rounded-lg bg-gray-950 px-5 py-3 text-sm font-semibold text-white hover:bg-gray-800">{firstStep.action}</Link>
+              <Link href="/dashboard" className="text-sm font-semibold underline underline-offset-4">Explore dashboard instead</Link>
+            </div>
+            <p className="mt-4 text-xs text-gray-500">No purchase is required to begin. Try one small step today.</p>
+          </section>
+        )}
         <section className="grid gap-8 lg:grid-cols-[1fr_0.85fr] lg:items-start">
           <div>
             <p className="text-sm font-semibold uppercase tracking-wide text-gray-300">
