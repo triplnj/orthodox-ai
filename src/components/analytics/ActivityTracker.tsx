@@ -8,6 +8,11 @@ import { useEffect } from "react";
 const trackedPaths: Record<string, string> = {
   "/today": "today_view",
   "/pricing": "pricing_view",
+  "/chat": "chat_view",
+  "/journal": "journal_view",
+  "/inner-life": "audio_library_view",
+  "/community": "community_view",
+  "/dashboard": "dashboard_view",
 };
 
 export function ActivityTracker() {
