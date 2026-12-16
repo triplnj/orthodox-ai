@@ -7,6 +7,8 @@ import Link from "next/link";
 import { CheckoutButton } from "@/components/billing/CheckoutButton";
 import { CustomerPortalButton } from "@/components/billing/CustomerPortalButton";
 import { productCopy } from "@/lib/productCopy";
+import { GettingStarted } from "@/components/dashboard/GettingStarted";
+import { WeeklyReminderOptIn } from "@/components/dashboard/WeeklyReminderOptIn";
 
 type DashboardData = {
   user: {
@@ -200,7 +202,7 @@ function DashboardContent() {
 
             <p className="mt-2 text-sm leading-6 text-amber-900">
               Your email address is not verified yet. You can use basic OrthodoxAI
-              features, but email verification is required before upgrading to Pro.
+              features, but email verification is required before upgrading to Full Access.
             </p>
 
             <Link
@@ -269,7 +271,7 @@ function DashboardContent() {
             </p>
 
             <h2 className="mt-3 text-3xl font-bold">
-              {user.adminAccess ? "Admin" : isPro ? "OrthodoxAI Pro" : "Free"}
+              {user.adminAccess ? "Admin" : isPro ? "OrthodoxAI Full Access" : "Free"}
             </h2>
 
             <p
@@ -282,13 +284,13 @@ function DashboardContent() {
               {user.adminAccess
                 ? `Administrator access is active. You have ${stats.remainingQuestions} chat questions remaining today and access to all tools.`
                 : isPro
-                ? `Your Pro access is active. You have ${stats.remainingQuestions} chat questions remaining today and access to Pro tools.`
+                ? `Your Full Access is active. You have ${stats.remainingQuestions} chat questions remaining today and access to Full Access tools.`
                 : `You have ${stats.remainingFreeQuestions} of your 3 total free questions remaining. They do not reset daily.`}
             </p>
 
             {!isPro && (
               <p className="mt-2 text-sm text-gray-500">
-                Pro plan: $7.99/month · Early access pricing · Cancel anytime.
+                Full Access: $7.99/month · Early access pricing · Cancel anytime.
               </p>
             )}
 
@@ -305,6 +307,8 @@ function DashboardContent() {
           </div>
         </section>
 
+        <GettingStarted firstTime={!user.adminAccess && stats.chatCount === 0 && stats.journalCount === 0} />
+        <WeeklyReminderOptIn />
         {user.adminAccess && (
           <div className="mt-6"><Link href="/admin/analytics" className="inline-flex rounded-lg border border-white/40 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">View 30-day activation analytics</Link></div>
         )}
@@ -504,7 +508,7 @@ function DashboardContent() {
               href="/pro"
               className="text-sm font-semibold text-white hover:underline"
             >
-              View Pro tools
+              View Full Access tools
             </Link>
           </div>
 
