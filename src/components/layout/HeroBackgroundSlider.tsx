@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 /**
  * Each UTC calendar day selects the next photograph. This is shared across
  * visitors and does not depend on keeping a browser tab open for 24 hours.
- * Arrows/dots preview the other photographs without changing tomorrow's cycle.
+ * Dots preview the other photographs without changing tomorrow's cycle.
  */
 const slides = [
   {
@@ -53,10 +53,6 @@ export default function HeroBackgroundSlider({ children }: { children: React.Rea
     return () => window.clearInterval(interval);
   }, []);
 
-  const advance = (direction: number) => {
-    setActive(current => (current + direction + slides.length) % slides.length);
-  };
-
   return (
     <section className="orthodox-hero relative isolate overflow-hidden bg-[#14202d] text-[#f8f5ec]">
       <div className="absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
@@ -73,29 +69,14 @@ export default function HeroBackgroundSlider({ children }: { children: React.Rea
 
       {children}
 
-      <div className="relative z-10 mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 pb-7 text-xs text-[#f2ece0]/85">
-        <a href={slides[active].source} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">
-          Photo: {slides[active].label} · {slides[active].author}
-        </a>
-        <a href={slides[active].licenseUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">{slides[active].license} · Background cropped/darkened</a>
-        <div className="flex items-center gap-3" aria-label="Background photographs">
-          <button type="button" onClick={() => advance(-1)} aria-label="Previous photograph"
-            className="rounded-full border border-white/40 bg-[#0c1520]/60 px-3 py-1.5 text-white hover:bg-[#263849] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-            ‹
-          </button>
-          {slides.map((slide, index) => (
-            <button key={slide.source} type="button" onClick={() => setActive(index)}
-              aria-label={`Show photograph ${index + 1}: ${slide.label}`}
-              aria-pressed={active === index}
-              className={`h-2.5 w-2.5 rounded-full border border-white/80 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${active === index ? "bg-white" : "bg-transparent hover:bg-white/50"}`}
-            />
-          ))}
-          <button type="button" onClick={() => advance(1)} aria-label="Next photograph"
-            className="rounded-full border border-white/40 bg-[#0c1520]/60 px-3 py-1.5 text-white hover:bg-[#263849] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-            ›
-          </button>
-        </div>
-        <span>New background every 24 hours (UTC)</span>
+      <div className="relative z-10 flex justify-center gap-3 px-6 pb-7" role="group" aria-label="Background photographs">
+        {slides.map((slide, index) => (
+          <button key={slide.source} type="button" onClick={() => setActive(index)}
+            aria-label={`Show photograph ${index + 1}: ${slide.label}`}
+            aria-pressed={active === index}
+            className={`h-2.5 w-2.5 rounded-full border border-white/80 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${active === index ? "bg-white" : "bg-transparent hover:bg-white/50"}`}
+          />
+        ))}
       </div>
       <style jsx>{`
         .orthodox-hero-photo {
