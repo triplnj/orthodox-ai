@@ -221,3 +221,41 @@ html[data-theme="light"] :is(a, button).text-white:focus-visible {
 html[data-theme="dark"] :is(a, button).text-white:focus-visible {
   color: #ffffff;
 }
+
+/* Dark-mode hover contrast: Tailwind hover utilities can override the
+   base palette. Match literal class tokens without fragile CSS backslash
+   escaping. The selectors below alter colors only, never layout. */
+html[data-theme="dark"] :is(a,button)[class*="hover:bg-white"]:hover,
+html[data-theme="dark"] :is(a,button)[class*="hover:bg-gray-50"]:hover,
+html[data-theme="dark"] :is(a,button)[class*="hover:bg-gray-100"]:hover,
+html[data-theme="dark"] :is(a,button)[class*="hover:bg-gray-200"]:hover {
+  background-color: #354152 !important;
+  color: #f2eee4 !important;
+}
+html[data-theme="dark"] :is(a,button)[class*="hover:text-gray-950"]:hover,
+html[data-theme="dark"] :is(a,button)[class*="hover:text-gray-900"]:hover,
+html[data-theme="dark"] :is(a,button)[class*="hover:text-gray-800"]:hover {
+  color: #f2eee4 !important;
+}
+/* Filled actions retain bright text and a dark contrasting surface even
+   where their original hover utility declares a pale background. */
+html[data-theme="dark"] :is(a,button).text-white:hover,
+html[data-theme="dark"] :is(a,button).bg-gray-950:hover {
+  background-color: #354152 !important;
+  color: #f2eee4 !important;
+}
+/* Navigation links must remain readable in both resting and hovered states. */
+html[data-theme="dark"] .site-primary-nav a:hover,
+html[data-theme="dark"] .site-mobile-nav a:hover,
+html[data-theme="dark"] .site-footer-nav a:hover {
+  background-color: #354152 !important;
+  color: #f2eee4 !important;
+}
+html[data-theme="dark"] .site-footer-nav a {
+  color: #cdc6b7;
+}
+html[data-theme="dark"] .site-primary-nav a[aria-current="page"],
+html[data-theme="dark"] .site-mobile-nav a[aria-current="page"] {
+  background-color: #354152;
+  color: #f2eee4;
+}
