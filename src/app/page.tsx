@@ -1,6 +1,7 @@
 import { FULL_ACCESS_DAILY_CHAT_LIMIT } from "@/lib/features";
 import Link from "next/link";
 import { productCopy } from "@/lib/productCopy";
+import HeroBackgroundSlider from "@/components/layout/HeroBackgroundSlider";
 
 const mainFeatures = [
   {
@@ -72,85 +73,62 @@ const proFeatures = [
 export default function HomePage() {
   return (
     <main>
-      <section className="bg-white">
-        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+      <HeroBackgroundSlider>
+        <div className="relative z-10 mx-auto grid min-h-[680px] max-w-6xl gap-10 px-6 pb-10 pt-20 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-wide text-gray-500">
+            <p className="text-sm font-semibold uppercase tracking-wide text-[#e2d9ca]">
               Orthodox Christian daily assistant
             </p>
 
-            <h1 className="mt-4 max-w-4xl text-4xl font-bold tracking-tight text-gray-950 sm:text-5xl lg:text-6xl">
+            <h1 className="mt-4 max-w-4xl text-4xl font-bold tracking-tight text-[#fffaf0] sm:text-5xl lg:text-6xl">
               {productCopy.heroTitle}
             </h1>
 
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-gray-600">
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-[#f3ece0]">
               {productCopy.heroSubtitle}
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link
-               href="/dashboard"
-                className="rounded-lg bg-gray-950 px-6 py-3 text-center text-sm font-semibold text-white hover:bg-gray-800"
-                >
+              <Link href="/dashboard" className="rounded-lg bg-[#0d1927] px-6 py-3 text-center text-sm font-semibold text-white shadow-md hover:bg-[#2c4055]">
                 Open Dashboard
               </Link>
-
-              <Link
-                href="/chat"
-                className="rounded-lg border border-gray-300 px-6 py-3 text-center text-sm font-semibold text-gray-800 hover:border-gray-950"
-              >
+              <Link href="/chat" className="rounded-lg border border-white/45 bg-[#18293b]/70 px-6 py-3 text-center text-sm font-semibold text-white hover:border-white hover:bg-[#30485f]">
                 Ask OrthodoxAI
               </Link>
-
-              <Link
-                href="/pricing"
-                className="rounded-lg border border-gray-300 px-6 py-3 text-center text-sm font-semibold text-gray-800 hover:border-gray-950"
-              >
+              <Link href="/pricing" className="rounded-lg border border-white/45 bg-[#18293b]/70 px-6 py-3 text-center text-sm font-semibold text-white hover:border-white hover:bg-[#30485f]">
                 View Full Access
               </Link>
             </div>
 
-            <p className="mt-6 max-w-2xl text-xs leading-5 text-gray-500">
+            <p className="mt-6 max-w-2xl text-xs leading-5 text-[#e9dfd1]">
               {productCopy.disclaimer}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-gray-200 bg-gray-50 p-6 shadow-sm">
-            <div className="rounded-xl bg-white p-5 shadow-sm">
-              <p className="text-sm font-medium text-gray-500">Today</p>
-
-              <h2 className="mt-2 text-2xl font-semibold text-gray-950">
+          <div className="rounded-2xl border border-white/20 bg-[#0e1926]/85 p-6 shadow-2xl backdrop-blur-md">
+            <div className="rounded-xl bg-[#253242]/75 p-5 shadow-sm">
+              <p className="text-sm font-medium text-[#dfd5c8]">Today</p>
+              <h2 className="mt-2 text-2xl font-semibold text-[#fffaf0]">
                 A simple Orthodox rhythm for the day
               </h2>
-
-              <div className="mt-5 space-y-4 text-sm leading-6 text-gray-700">
-                <div className="rounded-lg border border-gray-100 bg-gray-50 p-4">
-                  <p className="font-medium text-gray-950">Prayer</p>
-                  <p className="mt-1">
-                    Lord Jesus Christ, Son of God, have mercy on me, a sinner.
-                  </p>
+              <div className="mt-5 space-y-4 text-sm leading-6 text-[#f0e8db]">
+                <div className="rounded-lg border border-white/15 bg-[#101b27]/90 p-4">
+                  <p className="font-medium text-white">Prayer</p>
+                  <p className="mt-1">Lord Jesus Christ, Son of God, have mercy on me, a sinner.</p>
                 </div>
-
-                <div className="rounded-lg border border-gray-100 bg-gray-50 p-4">
-                  <p className="font-medium text-gray-950">Reflection</p>
-                  <p className="mt-1">
-                    A small prayer rule practiced faithfully is better than a
-                    large rule abandoned quickly.
-                  </p>
+                <div className="rounded-lg border border-white/15 bg-[#101b27]/90 p-4">
+                  <p className="font-medium text-white">Reflection</p>
+                  <p className="mt-1">A small prayer rule practiced faithfully is better than a large rule abandoned quickly.</p>
                 </div>
-
-                <div className="rounded-lg border border-gray-100 bg-gray-50 p-4">
-                  <p className="font-medium text-gray-950">AI guidance</p>
-                  <p className="mt-1">
-                    Ask for a prayer plan, Scripture reading suggestion, or
-                    explanation of fasting.
-                  </p>
+                <div className="rounded-lg border border-white/15 bg-[#101b27]/90 p-4">
+                  <p className="font-medium text-white">AI guidance</p>
+                  <p className="mt-1">Ask for a prayer plan, Scripture reading suggestion, or explanation of fasting.</p>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </section>
+      </HeroBackgroundSlider>
 
       <section id="try-orthodoxai" aria-labelledby="try-orthodoxai-title" className="border-y border-gray-200 bg-gray-50">
         <div className="mx-auto max-w-6xl px-6 py-14">
