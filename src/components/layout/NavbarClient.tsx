@@ -103,11 +103,11 @@ export function NavbarClient({ user, isPro }: NavbarClientProps) {
         </button></div>
       </div>
       <div className="hidden border-t border-gray-100 py-2 lg:block">
-        <nav aria-label="Primary" className="flex flex-wrap">{links(primaryNavItems)}</nav>
+        <nav aria-label="Primary" className="site-primary-nav flex flex-wrap">{links(primaryNavItems)}</nav>
       </div>
       {<div hidden={!isOpen} id="mobile-navigation" className="border-t border-gray-100 py-3 lg:hidden">
         {user && <p className="break-words px-3 py-3 text-sm text-gray-600">{user.email} | {user.adminAccess ? "Admin" : isPro ? "Pro" : "Free"}</p>}
-        <nav aria-label="Mobile primary" className="grid grid-cols-2 gap-1">{links(primaryNavItems)}</nav>
+        <nav aria-label="Mobile primary" className="site-mobile-nav grid grid-cols-2 gap-1">{links(primaryNavItems)}</nav>
         <div className="mt-3 grid gap-3 border-t border-gray-100 pt-3">
           {user ? <><SettingsLink compact onClick={closeMenu}/><LogoutButton /></> : <><Link href="/login" onClick={closeMenu} className="rounded-lg border px-4 py-3 text-center">Sign in</Link><Link href="/register" onClick={closeMenu} className="rounded-lg bg-gray-950 px-4 py-3 text-center text-white">Register</Link></>}
           {!isPro && <Link href="/pricing" onClick={closeMenu} className="rounded-lg bg-gray-950 px-4 py-3 text-center text-white">Full Access</Link>}
