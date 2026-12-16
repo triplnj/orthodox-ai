@@ -88,11 +88,46 @@ export default async function AdminAnalyticsPage() {
     const date = dayKey(new Date(Date.parse(first + "T00:00:00Z") + offset * DAY_MS));
     return visitsByUser.get(id)?.has(date) ?? false;
   };
-  const onboardingChoices = STARTS.map(step => ({
-    name: step.replace("_", " "),
-    chosen: unique(chosenEvents.filter(log => log.feature === `analytics:onboarding_choice_${step}`)),
-    clicked: unique(clickedEvents.filter(log => log.feature === `analytics:first_step_open_${step}`)),
-  }));
+  // Attribute each person to their FIRST recorded onboarding choice, never to
+  // the latest page visit or a later repeated onboarding. A recorded click
+  // is not the same thing as successfully opening the selected destination.
+  const firstChoices = new Map<string, (typeof chosenEvents)[number]>();
+  for (const log of [...chosenEvents].sort((a,b) => a.createdAt.getTime()-b.createdAt.getTime())) {
+    if (!firstChoices.has(log.userId)) firstChoices.set(log.userId,log);
+  }
+  const targetEvent = {
+    today: "analytics:today_view",
+    chat: "analytics:chat_view",
+    scripture: "analytics:scripture_view",
+    inner_life: "analytics:inner_life_view",
+  } as const;
+  const targetVisits = data.filter(log => Object.values(targetEvent).includes(log.feature as (typeof targetEvent)[keyof typeof targetEvent]));
+  const firstOfStep = (step: (typeof STARTS)[number]) =>
+    [...firstChoices.values()].filter(log => log.feature === `analytics:onboarding_choice_${step}`);
+  const hasFollowup = (userId: string, feature: string, after: Date) =>
+    data.some(log => log.userId === userId && log.feature === feature && log.createdAt >= after);
+  const onsetUtc = (date: Date) => Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate());
+  const hasReturn = (userId: string, choiceDate: Date, daysLater: number) =>
+    visits.some(log => log.userId === userId && onsetUtc(log.createdAt) === onsetUtc(choiceDate)+daysLater*DAY_MS);
+  const onboardingChoices = STARTS.map(step => {
+    const chosen = firstOfStep(step);
+    const clickFeature = `analytics:first_step_open_${step}`;
+    const clicked = chosen.filter(choice => hasFollowup(choice.userId, clickFeature, choice.createdAt)).length;
+    const reached = chosen.filter(choice => targetVisits.some(log =>
+      log.userId === choice.userId && log.feature === targetEvent[step] && log.createdAt >= choice.createdAt
+    )).length;
+    const eligibleD1 = chosen.filter(choice => onsetUtc(choice.createdAt) < onsetUtc(end));
+    const eligibleD7 = chosen.filter(choice => onsetUtc(choice.createdAt)+7*DAY_MS < onsetUtc(end));
+    const returnD1 = eligibleD1.filter(choice => hasReturn(choice.userId, choice.createdAt, 1)).length;
+    const returnD7 = eligibleD7.filter(choice => hasReturn(choice.userId, choice.createdAt, 7)).length;
+    return {
+      name: step.replace("_"," "),
+      selected: chosen.length, clicked, reached,
+      returnD1, eligibleD1: eligibleD1.length,
+      returnD7, eligibleD7: eligibleD7.length,
+    };
+  });
+  const ratio = (n: number, d: number) => d === 0 ? "—" : `${n}/${d} (${Math.round(n/d*100)}%)`;
   const cards = [
     ["Today unique users", unique(todayViews)],
     ["Today returning users", returners.size],
@@ -116,17 +151,37 @@ export default async function AdminAnalyticsPage() {
         <p className="text-sm text-gray-600">{label}</p><p className="mt-2 text-3xl font-semibold tabular-nums">{value}</p>
       </div>)}</div>
     <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6">
-      <h2 className="text-xl font-semibold">First-five-minutes activation</h2>
-      <p className="mt-2 text-sm text-gray-600">Selections and first-step clicks by signed-in non-admin users over the last 30 days. A click measures intent, not successful completion of the activity.</p>
+      <h2 className="text-xl font-semibold">First-five-minutes activation by chosen path</h2>
+      <p className="mt-2 text-sm leading-6 text-gray-600">
+        Each non-admin account belongs to its first recorded choice only. "Clicked" means they used the first-step button;
+        "Reached" means the corresponding page was opened after selection. D1/D7 are visits to any tracked core page
+        exactly one or seven UTC calendar days later. Different cohort sizes can make percentages misleading.
+      </p>
       <div className="mt-4 overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead><tr><th className="py-2">Starting activity</th><th className="py-2">Selected</th><th className="py-2">Clicked</th></tr></thead>
+        <table className="w-full min-w-[760px] text-left text-sm">
+          <thead><tr>
+            <th className="py-2 pr-4">Initial choice</th>
+            <th className="py-2 pr-4">Selected</th>
+            <th className="py-2 pr-4">Clicked</th>
+            <th className="py-2 pr-4">Reached page</th>
+            <th className="py-2 pr-4">D1 return</th>
+            <th className="py-2">D7 return</th>
+          </tr></thead>
           <tbody>{onboardingChoices.map(row => <tr key={row.name} className="border-t border-gray-100">
-            <td className="py-3 capitalize">{row.name}</td><td>{row.chosen}</td><td>{row.clicked}</td>
+            <td className="py-3 pr-4 capitalize">{row.name}</td>
+            <td className="pr-4 tabular-nums">{row.selected}</td>
+            <td className="pr-4 tabular-nums">{ratio(row.clicked,row.selected)}</td>
+            <td className="pr-4 tabular-nums">{ratio(row.reached,row.selected)}</td>
+            <td className="pr-4 tabular-nums">{ratio(row.returnD1,row.eligibleD1)}</td>
+            <td className="tabular-nums">{ratio(row.returnD7,row.eligibleD7)}</td>
           </tr>)}</tbody>
         </table>
       </div>
-      <p className="mt-4 text-sm text-gray-600">D1 and D7 mean a visit to a core OrthodoxAI page exactly 1 or 7 UTC calendar days after the onboarding choice. Cohorts without enough elapsed days are excluded. Values are observed counts, not estimates.</p>
+      <p className="mt-4 text-sm leading-6 text-gray-600">
+        D1/D7 denominators include only accounts old enough for the full observation window.
+        A page open does not prove that an article was read, an audio episode played or a question submitted.
+        Dashboards with very small groups should not be used to declare a winning onboarding path.
+      </p>
     </section>
     <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6">
       <h2 className="text-xl font-semibold">Daily Today engagement</h2>
