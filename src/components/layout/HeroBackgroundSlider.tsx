@@ -38,9 +38,10 @@ const dailyIndex = () => Math.floor(Date.now() / 86_400_000) % slides.length;
 
 export default function HeroBackgroundSlider({ children }: { children: React.ReactNode }) {
   const [active, setActive] = useState(dailyIndex);
-  const dayRef = useRef(Math.floor(Date.now() / 86_400_000));
+  const dayRef = useRef<number | null>(null);
 
   useEffect(() => {
+    dayRef.current = Math.floor(Date.now() / 86_400_000);
     // Pick up a daily change even when the home page stays open overnight.
     const interval = window.setInterval(() => {
       const day = Math.floor(Date.now() / 86_400_000);
