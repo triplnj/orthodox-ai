@@ -92,14 +92,14 @@ export function ActivationSurvey() {
             </p>
             <div>
               <label htmlFor="feedback-reason" className="block text-sm font-semibold">
-                What is the main reason you haven&apos;t used OrthodoxAI more or upgraded to Pro?
+                What is the main reason you haven&apos;t used OrthodoxAI more or upgraded to Full Access?
               </label>
               <select id="feedback-reason" value={reason} onChange={event => setReason(event.target.value)}
                 required className="mt-2 w-full rounded-lg border border-gray-300 bg-white p-3 text-gray-950">
                 <option value="">Select an answer</option>
                 <option value="not_using">I have not tried enough features yet</option>
-                <option value="price">The Pro plan does not fit my needs or budget</option>
-                <option value="unclear_value">I am not sure what Pro would add for me</option>
+                <option value="price">The Full Access plan does not fit my needs or budget</option>
+                <option value="unclear_value">I am not sure what Full Access would add for me</option>
                 <option value="answer_quality">I need more reliable or useful answers</option>
                 <option value="other">Other (including payment difficulties)</option>
               </select>
@@ -116,6 +116,9 @@ export function ActivationSurvey() {
                 <option value="journal">Spiritual Journal</option>
                 <option value="confession">Confession Preparation</option>
                 <option value="prayer">Prayer and Scripture tools</option>
+                <option value="audio">The Inner Life audio</option>
+                <option value="today">Daily readings and reflection</option>
+                <option value="community">Community discussions</option>
                 <option value="other">Other</option>
               </select>
             </div>
