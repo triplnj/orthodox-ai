@@ -4,7 +4,7 @@ import { apiJson } from "@/lib/api/response";
 
 type FeedbackRow = { reason: string; feature: string; suggestion: string | null };
 const reasons = new Set(["not_using", "price", "unclear_value", "answer_quality", "other"]);
-const features = new Set(["patristics", "chat", "journal", "confession", "prayer", "other"]);
+const features = new Set(["patristics", "chat", "journal", "confession", "prayer", "today", "audio", "community", "other"]);
 
 export async function GET() {
   const user = await getCurrentUser();
