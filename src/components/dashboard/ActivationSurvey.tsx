@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import { usePathname } from "next/navigation";
 
 // Keep the survey out of the page layout until the authenticated feedback endpoint
 // confirms that the user has not already responded.
@@ -8,6 +9,7 @@ const DISMISS_KEY = "orthodoxai-feedback-dismissed-session";
 
 export function ActivationSurvey() {
   const formId = useId();
+  const pathname = usePathname();
   const [reason, setReason] = useState("");
   const [feature, setFeature] = useState("");
   const [suggestion, setSuggestion] = useState("");
@@ -19,7 +21,7 @@ export function ActivationSurvey() {
 
   useEffect(() => {
     let mounted = true;
-    if (window.sessionStorage.getItem(DISMISS_KEY) === "1") return;
+    if (pathname !== "/dashboard" || window.sessionStorage.getItem(DISMISS_KEY) === "1") return;
     fetch("/api/activation-feedback", { cache: "no-store" })
       .then(response => {
         if (!response.ok) throw new Error("unavailable");
@@ -28,12 +30,12 @@ export function ActivationSurvey() {
       .then(data => {
         if (mounted) {
           setDone(Boolean(data.feedback));
-          setReady(true);
+          setReady(Boolean(data.eligible));
         }
       })
       .catch(() => { if (mounted) setReady(false); });
     return () => { mounted = false; };
-  }, []);
+  }, [pathname]);
 
   if (!ready || done) return null;
 
@@ -72,7 +74,7 @@ export function ActivationSurvey() {
               Help us improve OrthodoxAI
             </h2>
             <p className="mt-1 text-xs leading-5 text-gray-600 sm:text-sm">
-              What would make OrthodoxAI more useful to you? Share your thoughts in about a minute.
+              Welcome back. Could you tell us what made it difficult to return? This takes less than a minute.
             </p>
           </div>
           <button type="button" aria-expanded={expanded} aria-controls={formId}
@@ -92,21 +94,24 @@ export function ActivationSurvey() {
             </p>
             <div>
               <label htmlFor="feedback-reason" className="block text-sm font-semibold">
-                What is the main reason you haven&apos;t used OrthodoxAI more or upgraded to Pro?
+                What is the main reason you stopped using OrthodoxAI?
               </label>
               <select id="feedback-reason" value={reason} onChange={event => setReason(event.target.value)}
                 required className="mt-2 w-full rounded-lg border border-gray-300 bg-white p-3 text-gray-950">
                 <option value="">Select an answer</option>
-                <option value="not_using">I have not tried enough features yet</option>
-                <option value="price">The Pro plan does not fit my needs or budget</option>
-                <option value="unclear_value">I am not sure what Pro would add for me</option>
+                <option value="not_using">I did not get around to exploring it</option>
+                <option value="price">The subscription price does not fit my budget</option>
+                <option value="unclear_value">I was not sure what Full Access would add</option>
                 <option value="answer_quality">I need more reliable or useful answers</option>
+                <option value="forgot">I simply forgot to come back</option>
+                <option value="hard_to_start">It was difficult to know where to begin</option>
+                <option value="not_relevant">I could not find content relevant to me</option>
                 <option value="other">Other (including payment difficulties)</option>
               </select>
             </div>
             <div>
               <label htmlFor="feedback-feature" className="block text-sm font-semibold">
-                Which feature interests you most?
+                Which feature would you most like to use?
               </label>
               <select id="feedback-feature" value={feature} onChange={event => setFeature(event.target.value)}
                 required className="mt-2 w-full rounded-lg border border-gray-300 bg-white p-3 text-gray-950">
