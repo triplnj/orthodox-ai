@@ -23,7 +23,7 @@ export default async function AdminAnalyticsPage() {
   const end = new Date();
   const start = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate() - 29));
   const adminIds = new Set((process.env.BLOG_ADMIN_USER_IDS ?? "").split(",").map(s => s.trim()).filter(Boolean));
-  const [logs, paidSubscriptions, accounts] = await Promise.all([
+  const [logs, paidSubscriptions, accounts, feedback] = await Promise.all([
     prisma.usageLog.findMany({
       where: { feature: { in: EVENTS }, createdAt: { gte: start } },
       select: { userId: true, feature: true, createdAt: true },
@@ -33,6 +33,7 @@ export default async function AdminAnalyticsPage() {
       select: { userId: true },
     }),
     prisma.user.count({ where: { createdAt: { gte: start } } }),
+    prisma.$queryRaw<Array<{ userId: string; reason: string; feature: string }>>`SELECT "userId", reason, feature FROM "UserActivationFeedback"`,
   ]);
 
   const data = logs.filter(log => !adminIds.has(log.userId));
@@ -128,6 +129,20 @@ export default async function AdminAnalyticsPage() {
     };
   });
   const ratio = (n: number, d: number) => d === 0 ? "—" : `${n}/${d} (${Math.round(n/d*100)}%)`;
+  const feedbackData = feedback.filter(row => !adminIds.has(row.userId));
+  const reasonLabels: Record<string,string> = {
+    not_using: "Did not explore enough",
+    price: "Subscription price",
+    unclear_value: "Full Access value unclear",
+    answer_quality: "Answer quality",
+    forgot: "Forgot to return",
+    hard_to_start: "Unclear where to begin",
+    not_relevant: "Content not relevant",
+    other: "Other / payments",
+  };
+  const reasonCounts = Object.entries(reasonLabels).map(([reason,label]) => ({
+    reason,label,count:feedbackData.filter(row => row.reason===reason).length,
+  })).filter(row => row.count>0).sort((a,b) => b.count-a.count);
   const cards = [
     ["Today unique users", unique(todayViews)],
     ["Today returning users", returners.size],
@@ -150,6 +165,21 @@ export default async function AdminAnalyticsPage() {
       <div key={label} className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
         <p className="text-sm text-gray-600">{label}</p><p className="mt-2 text-3xl font-semibold tabular-nums">{value}</p>
       </div>)}</div>
+    <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6">
+      <h2 className="text-xl font-semibold">Returning member feedback</h2>
+      <p className="mt-2 text-sm leading-6 text-gray-600">
+        Optional responses about reasons for inactivity. Only aggregate answer categories are displayed;
+        free-text suggestions and private conversation content are not included.
+      </p>
+      <p className="mt-3 text-sm font-medium">Responses: {feedbackData.length}</p>
+      {reasonCounts.length === 0 ? <p className="mt-3 text-sm text-gray-600">No feedback received yet.</p> : (
+        <table className="mt-4 w-full text-left text-sm"><thead><tr>
+          <th className="py-2">Reason</th><th className="py-2 text-right">Responses</th>
+        </tr></thead><tbody>{reasonCounts.map(row => <tr key={row.reason} className="border-t border-gray-100">
+          <td className="py-3">{row.label}</td><td className="py-3 text-right tabular-nums">{row.count}</td>
+        </tr>)}</tbody></table>
+      )}
+    </section>
     <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6">
       <h2 className="text-xl font-semibold">First-five-minutes activation by chosen path</h2>
       <p className="mt-2 text-sm leading-6 text-gray-600">
