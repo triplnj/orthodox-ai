@@ -5,6 +5,8 @@ import { ReadError } from "@/components/layout/ReadError";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { CheckoutButton } from "@/components/billing/CheckoutButton";
+import { NextStepGuide } from "@/components/dashboard/NextStepGuide";
+import { EmailReminderOptIn } from "@/components/dashboard/EmailReminderOptIn";
 import { CustomerPortalButton } from "@/components/billing/CustomerPortalButton";
 import { productCopy } from "@/lib/productCopy";
 
@@ -200,7 +202,7 @@ function DashboardContent() {
 
             <p className="mt-2 text-sm leading-6 text-amber-900">
               Your email address is not verified yet. You can use basic OrthodoxAI
-              features, but email verification is required before upgrading to Pro.
+              features, but email verification is required before upgrading to Full Access.
             </p>
 
             <Link
@@ -211,6 +213,9 @@ function DashboardContent() {
             </Link>
           </section>
         )}
+
+        <NextStepGuide goal={user.spiritualGoal} hasQuestion={stats.chatCount > 0} />
+        <EmailReminderOptIn />
 
         <section className="grid gap-8 lg:grid-cols-[1fr_0.85fr] lg:items-start">
           <div>
@@ -269,7 +274,7 @@ function DashboardContent() {
             </p>
 
             <h2 className="mt-3 text-3xl font-bold">
-              {user.adminAccess ? "Admin" : isPro ? "OrthodoxAI Pro" : "Free"}
+              {user.adminAccess ? "Admin" : isPro ? "Full Access" : "Free"}
             </h2>
 
             <p
@@ -282,13 +287,13 @@ function DashboardContent() {
               {user.adminAccess
                 ? `Administrator access is active. You have ${stats.remainingQuestions} chat questions remaining today and access to all tools.`
                 : isPro
-                ? `Your Pro access is active. You have ${stats.remainingQuestions} chat questions remaining today and access to Pro tools.`
+                ? `Your Full Access is active. You have ${stats.remainingQuestions} chat questions remaining today and access to Full Access tools.`
                 : `You have ${stats.remainingFreeQuestions} of your 3 total free questions remaining. They do not reset daily.`}
             </p>
 
             {!isPro && (
               <p className="mt-2 text-sm text-gray-500">
-                Pro plan: $7.99/month · Early access pricing · Cancel anytime.
+                Full Access: $7.99/month · Early access pricing · Cancel anytime.
               </p>
             )}
 
