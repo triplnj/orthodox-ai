@@ -8,6 +8,7 @@ import { CheckoutButton } from "@/components/billing/CheckoutButton";
 import { CustomerPortalButton } from "@/components/billing/CustomerPortalButton";
 import { productCopy } from "@/lib/productCopy";
 import { recordAnalyticsEvent } from "@/components/analytics/ActivityTracker";
+import { DailyReminderPreference } from "@/components/settings/DailyReminderPreference";
 
 type DashboardData = {
   user: {
@@ -234,6 +235,7 @@ function DashboardContent() {
               <Link href="/dashboard" className="text-sm font-semibold underline underline-offset-4">Explore dashboard instead</Link>
             </div>
             <p className="mt-4 text-xs text-gray-500">No purchase is required to begin. Try one small step today.</p>
+            <div className="mt-5"><DailyReminderPreference compact /></div>
           </section>
         )}
         <section className="grid gap-8 lg:grid-cols-[1fr_0.85fr] lg:items-start">

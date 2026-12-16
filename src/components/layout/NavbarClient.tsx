@@ -5,6 +5,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogoutButton } from "@/components/layout/LogoutButton";
 
+function SettingsLink({ onClick, compact = false }: { onClick?: () => void; compact?: boolean }) {
+  return <Link href="/settings" onClick={onClick} aria-label="Account settings" title="Account settings"
+    className={compact
+      ? "inline-flex min-h-11 items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+      : "inline-flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:border-gray-400 hover:bg-gray-50"}>
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+      <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" />
+      <path d="m19.4 15 .1.1 1.2 1.9-2.2 2.2-1.9-1.2a8.6 8.6 0 0 1-1.5.6l-.5 2.2h-3.2l-.5-2.2a8.6 8.6 0 0 1-1.5-.6l-1.9 1.2-2.2-2.2 1.2-1.9a8.6 8.6 0 0 1-.6-1.5L3.7 13v-3.2l2.2-.5a8.6 8.6 0 0 1 .6-1.5L5.3 5.9l2.2-2.2 1.9 1.2a8.6 8.6 0 0 1 1.5-.6l.5-2.2h3.2l.5 2.2a8.6 8.6 0 0 1 1.5.6l1.9-1.2 2.2 2.2-1.2 1.9a8.6 8.6 0 0 1 .6 1.5l2.2.5V13l-2.2.5a8.6 8.6 0 0 1-.7 1.5Z" transform="translate(0 0)" />
+    </svg>
+    {compact && <span>Settings</span>}
+  </Link>;
+}
+
 type NavbarClientProps = {
   user: {
     email: string;
@@ -74,7 +87,7 @@ export function NavbarClient({ user, isPro }: NavbarClientProps) {
       <div className="flex min-h-16 flex-wrap items-center justify-between gap-3 py-2">
         <Link href="/" onClick={closeMenu} className="text-lg font-semibold text-gray-950">OrthodoxAI</Link>
         <div className="hidden flex-wrap items-center justify-end gap-3 lg:flex">
-          {user ? <><Link href="/account" className="max-w-48 truncate text-sm text-gray-600">{user.email} | {user.adminAccess ? "Admin" : isPro ? "Pro" : "Free"}</Link><LogoutButton /></>
+          {user ? <><Link href="/account" className="max-w-48 truncate text-sm text-gray-600">{user.email} | {user.adminAccess ? "Admin" : isPro ? "Pro" : "Free"}</Link><SettingsLink /><LogoutButton /></>
             : <><Link className="px-3 py-3 text-sm" href="/login">Sign in</Link><Link className="rounded-lg bg-gray-950 px-4 py-3 text-sm text-white" href="/register">Register</Link></>}
           {!isPro && <Link className="rounded-lg bg-gray-950 px-4 py-3 text-sm text-white" href="/pricing">Full Access</Link>}
           {user?.adminAccess && <Link href="/admin/community" className="rounded-lg border border-gray-300 px-3 py-3 text-sm font-semibold text-gray-950">Community Admin</Link>}
@@ -93,7 +106,7 @@ export function NavbarClient({ user, isPro }: NavbarClientProps) {
         {user && <p className="break-words px-3 py-3 text-sm text-gray-600">{user.email} | {user.adminAccess ? "Admin" : isPro ? "Pro" : "Free"}</p>}
         <nav aria-label="Mobile primary" className="grid grid-cols-2 gap-1">{links(primaryNavItems)}</nav>
         <div className="mt-3 grid gap-3 border-t border-gray-100 pt-3">
-          {user ? <LogoutButton /> : <><Link href="/login" onClick={closeMenu} className="rounded-lg border px-4 py-3 text-center">Sign in</Link><Link href="/register" onClick={closeMenu} className="rounded-lg bg-gray-950 px-4 py-3 text-center text-white">Register</Link></>}
+          {user ? <><SettingsLink compact onClick={closeMenu}/><LogoutButton /></> : <><Link href="/login" onClick={closeMenu} className="rounded-lg border px-4 py-3 text-center">Sign in</Link><Link href="/register" onClick={closeMenu} className="rounded-lg bg-gray-950 px-4 py-3 text-center text-white">Register</Link></>}
           {!isPro && <Link href="/pricing" onClick={closeMenu} className="rounded-lg bg-gray-950 px-4 py-3 text-center text-white">Full Access</Link>}
         </div>
       </div>}
