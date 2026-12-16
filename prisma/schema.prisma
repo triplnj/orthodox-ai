@@ -52,6 +52,8 @@ model User {
   communityReports           CommunityReport[]
   communityApplication       CommunityApplication?
   communityInvitations       CommunityInvitation[]
+  dailyReminderPreference     DailyReminderPreference?
+  dailyReminderDeliveries     DailyReminderDelivery[]
 
   @@map("users")
 }
@@ -657,4 +659,25 @@ model CommunityInvitation {
   acceptedAt DateTime?
   @@index([userId, status, createdAt])
   @@index([status, expiresAt])
+}
+
+model DailyReminderPreference {
+  userId               String   @id
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  enabled              Boolean  @default(false)
+  consentedAt          DateTime?
+  updatedAt            DateTime @updatedAt
+  unsubscribeToken String   @unique
+}
+
+model DailyReminderDelivery {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day       DateTime @db.Date
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+  sentAt    DateTime?
+  @@unique([userId, day])
+  @@index([day])
 }

@@ -5,6 +5,7 @@ import { ReadError } from "@/components/layout/ReadError";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { productCopy } from "@/lib/productCopy";
+import { DailyReminderPreference } from "@/components/settings/DailyReminderPreference";
 
 type AccountData = {
   user: {
@@ -324,6 +325,7 @@ export default function SettingsPage() {
 
       <section className="mt-10 grid gap-8 lg:grid-cols-[1fr_0.85fr]">
         <div className="space-y-8">
+          <DailyReminderPreference />
           <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
             <h2 className="text-xl font-semibold text-gray-950">Profile</h2>
 
