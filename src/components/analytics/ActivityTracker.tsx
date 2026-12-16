@@ -8,12 +8,19 @@ import { useEffect } from "react";
 const trackedPaths: Record<string, string> = {
   "/today": "today_view",
   "/pricing": "pricing_view",
+  "/dashboard": "dashboard_view",
+  "/inner-life": "inner_life_view",
+  "/community": "community_view",
+  "/journal": "journal_view",
+  "/prayers": "prayers_view",
+  "/fasting": "fasting_view",
+  "/scripture": "scripture_view",
 };
 
 export function ActivityTracker() {
   const pathname = usePathname();
   useEffect(() => {
-    const event = trackedPaths[pathname];
+    const event = trackedPaths[pathname] ?? (pathname.startsWith("/inner-life/") ? "audio_episode_view" : undefined);
     if (!event) return;
     void fetch("/api/analytics/event", {
       method: "POST",
