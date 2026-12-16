@@ -202,3 +202,22 @@ html[data-theme="dark"] .text-red-950,
 html[data-theme="dark"] .text-red-800,
 html[data-theme="dark"] .text-red-700 { color: #f4cbcf; }
 html[data-theme="dark"] .skip-link { background: #202936; color: #f2eee4; }
+
+/* Preserve contrast on filled actions regardless of Tailwind hover utilities.
+   Some buttons combine text-white with hover:bg-white or hover:bg-gray-50,
+   causing their labels to disappear against a light hover surface.
+   Theme-specific override changes color only; no geometry or layout changes. */
+html[data-theme="light"] :is(a, button).text-white:hover {
+  background-color: #394b32;
+  color: #ffffff;
+}
+html[data-theme="dark"] :is(a, button).text-white:hover {
+  background-color: #354152;
+  color: #ffffff;
+}
+html[data-theme="light"] :is(a, button).text-white:focus-visible {
+  color: #ffffff;
+}
+html[data-theme="dark"] :is(a, button).text-white:focus-visible {
+  color: #ffffff;
+}
