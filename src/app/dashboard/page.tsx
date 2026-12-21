@@ -298,7 +298,7 @@ function DashboardContent() {
               {[
                 { title: "The Church Fathers", subtitle: "Meet the Fathers and explore their works", href: "/church-fathers" },
                 { title: "The Inner Life", subtitle: "Original audio reflections", href: "/inner-life" },
-                { title: "Prayer and Spiritual Practice", subtitle: "Learn · Practice · Reflect", href: "/prayers" },
+                { title: "Prayer and Spiritual Practice", subtitle: "Learn · Practice · Reflect", href: "/prayers#daily-practice" },
               ].map(item => (
                 <Link key={item.href} href={item.href} className="group flex items-center gap-4 py-4 text-[#fffaf1] hover:text-[#f5d38f]">
                   <span className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-[#72573a] bg-[#372b27]"><Image src="/spas.png" alt="" width={56} height={56} className="h-full w-full object-cover" /></span>
