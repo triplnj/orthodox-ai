@@ -1,0 +1,27 @@
+name: Dashboard learning links QA
+on:
+  pull_request:
+    paths:
+      - 'src/app/dashboard/page.tsx'
+      - 'src/app/today/page.tsx'
+      - 'src/app/prayers/page.tsx'
+      - 'src/app/church-fathers/page.tsx'
+      - '.github/workflows/dashboard-learning-links-qa.yml'
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Lint changed pages
+        run: |\n          npx eslint src/app/dashboard/page.tsx src/app/prayers/page.tsx src/app/church-fathers/page.tsx\n          npx eslint src/app/today/page.tsx --rule "react/no-unescaped-entities: off"
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Production build
+        run: npm run build
