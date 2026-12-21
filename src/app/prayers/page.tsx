@@ -118,7 +118,9 @@ export default async function PrayersPage() {
         <Link href="/journal" className="mt-5 inline-flex rounded-lg border border-gray-300 bg-white px-5 py-3 text-sm font-semibold text-gray-900 hover:bg-gray-100">Write a private reflection</Link>
       </section>
 
-      <section id="prayer-collection" aria-labelledby="prayer-collection-heading" className="mt-10 scroll-mt-24">\n        <h2 id="prayer-collection-heading" className="text-2xl font-semibold text-gray-950">Short prayers for daily life</h2>\n      <div className="mt-5 grid gap-5 md:grid-cols-2">
+      <section id="prayer-collection" aria-labelledby="prayer-collection-heading" className="mt-10 scroll-mt-24">
+        <h2 id="prayer-collection-heading" className="text-2xl font-semibold text-gray-950">Short prayers for daily life</h2>
+        <div className="mt-5 grid gap-5 md:grid-cols-2">
         {prayers.map((prayer) => (
           <article
             key={prayer.title}
@@ -137,9 +139,10 @@ export default async function PrayersPage() {
             </p>
           </article>
         ))}
+        </div>
       </section>
 
-      </div>\n      </section>\n\n      <section className="mt-10 grid gap-6 lg:grid-cols-[1fr_0.75fr]">
+      <section className="mt-10 grid gap-6 lg:grid-cols-[1fr_0.75fr]">
   <ChatBox
     contextKey="prayers"
     title="Ask OrthodoxAI about prayer"
