@@ -282,8 +282,8 @@ function DashboardContent() {
               <h2 className="mt-7 max-w-lg font-serif text-3xl font-bold sm:text-4xl">{dailyRhythm.title}</h2>
               <p className="mt-4 max-w-lg text-base leading-7 text-[#f2eae0]">{dailyRhythm.subtitle}</p>
             </div>
-            <Link href="/today" className="mt-8 inline-flex w-fit items-center gap-3 rounded-xl bg-[#ebc477] px-6 py-3 text-sm font-semibold text-[#101923] hover:bg-[#ffe0a0]">
-              Open Today’s Reflection <span aria-hidden="true">→</span>
+            <Link href="/today#prologue-reflection" className="mt-8 inline-flex w-fit items-center gap-3 rounded-xl bg-[#ebc477] px-6 py-3 text-sm font-semibold text-[#101923] hover:bg-[#ffe0a0]">
+              Open Today’s Prologue Reflection <span aria-hidden="true">→</span>
             </Link>
           </article>
 
@@ -296,7 +296,7 @@ function DashboardContent() {
             </h2>
             <div className="mt-5 divide-y divide-[#34475a] border-t border-[#34475a]">
               {[
-                { title: "The Church Fathers", subtitle: "Orthodox theology and patristics", href: "/blog" },
+                { title: "The Church Fathers", subtitle: "Meet the Fathers and explore their works", href: "/church-fathers" },
                 { title: "The Inner Life", subtitle: "Original audio reflections", href: "/inner-life" },
                 { title: "Prayer and Spiritual Practice", subtitle: "Learn · Practice · Reflect", href: "/prayers" },
               ].map(item => (
