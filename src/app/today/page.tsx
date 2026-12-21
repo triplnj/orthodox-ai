@@ -156,7 +156,7 @@ export default async function TodayPage() {
         </p>
         {dailyHomily ? (
           <div className="mt-6 grid gap-6 xl:grid-cols-2 xl:items-start">
-            <article className="min-w-0 rounded-xl border border-gray-200 bg-gray-50 p-5 sm:p-6">
+            <article id="prologue-reflection" className="scroll-mt-24 min-w-0 rounded-xl border border-gray-200 bg-gray-50 p-5 sm:p-6">
               <h3 className="text-xl font-semibold text-gray-950">Reflection for Today</h3>
               <div className="mt-4 space-y-4">
                 {dailyHomily.reflection.map((paragraph, index) => (
@@ -175,7 +175,7 @@ export default async function TodayPage() {
             </article>
           </div>
         ) : (
-          <p className="mt-5 text-sm leading-7 text-gray-600">
+          <p id="prologue-reflection" className="scroll-mt-24 mt-5 text-sm leading-7 text-gray-600">
             Today's reflection and homily could not be loaded.{" "}
             <a href="https://ochrid.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2">
               Read the Prologue at OCHRID.COM
