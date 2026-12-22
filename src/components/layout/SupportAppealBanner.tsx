@@ -20,7 +20,7 @@ export function SupportAppealBanner() {
 
   return (
     <aside aria-label="Support OrthodoxAI" className="border-b border-[#bd9b5c]/45 bg-[#1d2a35] px-4 py-4 text-[#fff9ef] sm:px-6">
-      <div className="mx-auto flex max-w-7xl items-start gap-4 rounded-xl border border-[#bd9b5c]/55 bg-[#253240] px-4 py-4 shadow-sm sm:items-center sm:px-6">
+      <div className="mx-auto flex max-w-7xl flex-col items-start gap-4 rounded-xl md:flex-row border border-[#bd9b5c]/55 bg-[#253240] px-4 py-4 shadow-sm sm:items-center sm:px-6">
         <span aria-hidden="true" className="mt-1 hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#bd9b5c]/50 bg-[#3a3935] text-[#f0cf91] sm:flex">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
             <path d="M12 21s-8-4.6-8-10.3A4.7 4.7 0 0 1 12 7.4a4.7 4.7 0 0 1 8 3.3C20 16.4 12 21 12 21Z" />
@@ -36,7 +36,7 @@ export function SupportAppealBanner() {
           </p>
           <p className="mt-1 text-xs text-[#dfd4c2]">Independent work, supported by readers like you. Full Access: $7.99/month · Cancel anytime.</p>
         </div>
-        <div className="flex shrink-0 items-center gap-2 self-start sm:self-center">
+        <div className="flex w-full items-center justify-between gap-2 self-start md:w-auto md:shrink-0 md:self-center">
           <Link
             href="/pricing"
             className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#e8bf76] px-4 py-2 text-center text-sm font-semibold text-[#15202b] hover:bg-[#f6d598] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
