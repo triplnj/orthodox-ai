@@ -1,20 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
-
-const SESSION_KEY = "orthodoxai-support-appeal-dismissed-v1";
 
 export function SupportAppealBanner() {
   const pathname = usePathname();
   const [dismissed, setDismissed] = useState(false);
-
-  useEffect(() => {
-    try {
-      if (window.sessionStorage.getItem(SESSION_KEY) === "1") setDismissed(true);
-    } catch { /* storage may be unavailable */ }
-  }, []);
 
   if (dismissed || pathname === "/pricing") return null;
 
@@ -43,12 +35,9 @@ export function SupportAppealBanner() {
           >
             Support OrthodoxAI
           </Link>
-          <button type="button" aria-label="Dismiss support message" title="Dismiss for this session"
+          <button type="button" aria-label="Dismiss support message" title="Dismiss support message"
             className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/25 bg-[#182635] text-white hover:bg-[#35465a]"
-            onClick={() => {
-              setDismissed(true);
-              try { window.sessionStorage.setItem(SESSION_KEY, "1"); } catch { /* storage may be unavailable */ }
-            }}>
+            onClick={() => setDismissed(true)}>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4"><path d="M5 5 19 19M19 5 5 19"/></svg>
           </button>
         </div>
