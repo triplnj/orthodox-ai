@@ -43,9 +43,10 @@ export default function LoginForm() {
       }
 
     const params = new URLSearchParams(window.location.search);
-    const nextUrl = data.user?.emailVerified === false
+    const intended = safeLoginPath(params.get("next"));
+    const nextUrl = data.user?.emailVerified === false && intended !== "/settings"
       ? "/dashboard?verify=required"
-      : safeLoginPath(params.get("next"));
+      : intended;
 
     router.push(nextUrl);
     router.refresh();
