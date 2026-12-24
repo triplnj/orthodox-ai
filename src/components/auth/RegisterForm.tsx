@@ -21,6 +21,7 @@ export default function RegisterForm() {
 
     setIsSubmitting(true);
     setError(null);
+    setMessage(null);
 
     try {
       const response = await fetch("/api/auth/register", {
@@ -64,8 +65,8 @@ export default function RegisterForm() {
         </h1>
 
         <p className="mt-3 text-sm leading-6 text-gray-600">
-          Create a free account to use OrthodoxAI, save usage, and prepare for
-          future Pro features.
+          Create your free account. You will need to confirm your email address before
+          using features that require verification.
         </p>
 
         {error && (
@@ -74,7 +75,30 @@ export default function RegisterForm() {
           </div>
         )}
 
-        {message && <div role="status" className="mt-5 rounded-xl bg-gray-50 p-4 text-sm leading-6">{message}<p className="mt-2">If you registered with this address, check your inbox and spam folder for the verification link. The link expires after 24 hours. After verifying, <Link href="/login?next=/onboarding" className="font-semibold underline">sign in to continue</Link>. If no email arrives, you can sign in and request another link in account settings.</p></div>}
+        {message && (
+          <section role="status" aria-label="Next step: verify your email" className="mt-6 rounded-xl border-2 border-[#b58b46] bg-[#fff9eb] p-5 text-gray-950">
+            <div className="flex items-center gap-3">
+              <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#e9d4a8] text-xl">✉</span>
+              <h2 className="text-xl font-bold">Check your email to verify your account</h2>
+            </div>
+            <p className="mt-3 text-sm leading-7">
+              If registration was accepted, we sent a verification link to <strong className="break-all">{email.trim()}</strong>.
+              Open your email and select <strong>Verify email</strong> to confirm your address.
+            </p>
+            <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6">
+              <li>Check Inbox, Spam or Junk and Promotions.</li>
+              <li>Open the OrthodoxAI verification message and click its link. The link is valid for 24 hours.</li>
+              <li>After verifying, sign in to continue.</li>
+            </ol>
+            <p className="mt-4 text-xs leading-6 text-gray-600">
+              No email? Delivery can take a few minutes. If the address is already registered, sign in to request a new link from Account Settings.
+            </p>
+            <Link href="/login?next=/onboarding" className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg bg-gray-950 px-5 py-3 text-sm font-semibold text-white hover:bg-gray-800">
+              Sign in or resend verification
+            </Link>
+          </section>
+        )}
+        {!message && (
         <form onSubmit={handleRegister} className="mt-6 space-y-4">
           <div>
             <label htmlFor="register-name" className="text-sm font-medium text-gray-700">Name</label>
@@ -131,6 +155,7 @@ export default function RegisterForm() {
             {isSubmitting ? "Creating account..." : "Create account"}
           </button>
         </form>
+        )}
 
         <p className="mt-6 text-sm text-gray-600">
           Already have an account?{" "}
