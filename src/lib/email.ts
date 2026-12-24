@@ -21,6 +21,7 @@ export async function sendPasswordResetEmail({
     from,
     to: [to],
     subject: "Reset your OrthodoxAI password",
+    text: `Reset your OrthodoxAI password\n\nOpen this link in your browser:\n${resetUrl}\n\nThis link expires in 30 minutes. If you did not request a reset, ignore this message.`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #111827;">
         <h1 style="font-size: 24px; margin-bottom: 16px;">Reset your OrthodoxAI password</h1>
@@ -87,6 +88,7 @@ export async function sendEmailVerification({
     from,
     to: [to],
     subject: "Verify your OrthodoxAI email",
+    text: `Verify your OrthodoxAI email address\n\nTo complete your registration, open this link in your browser:\n${verifyUrl}\n\nThis link expires in 24 hours. If you did not register, ignore this message.`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #111827;">
         <h1 style="font-size: 24px; margin-bottom: 16px;">Verify your OrthodoxAI email</h1>
@@ -96,7 +98,7 @@ export async function sendEmailVerification({
         </p>
 
         <p style="font-size: 15px; line-height: 1.6;">
-          Click the button below to verify your email address. This link expires in 24 hours.
+          Please verify your email address to complete registration and enable the OrthodoxAI features that require verification. Click the button below. This link expires in 24 hours.
         </p>
 
         <p style="margin: 24px 0;">

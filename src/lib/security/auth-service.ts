@@ -29,8 +29,8 @@ export async function login(email: string, password: string) {
   });
   // If a reset commits here, its session deletion also invalidates this token.
   await setSessionCookie(result.session.token, result.session.expiresAt);
-  const { id, name, plan } = result.user;
-  return { user: { id, name, plan, email: result.user.email } };
+  const { id, name, plan, emailVerified } = result.user;
+  return { user: { id, name, plan, email: result.user.email, emailVerified: Boolean(emailVerified) } };
 }
 export async function register(email: string, name: string, password: string) {
   // Hash for both cases; never return account state or create a registration session.
@@ -57,8 +57,16 @@ export async function issueEmail(userId: string, kind: "verify" | "reset") {
 }
 export async function deliverEmail(mail: Awaited<ReturnType<typeof issueEmail>>) {
   if (!mail) return;
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? (process.env.NODE_ENV !== "production" ? "http://localhost:3000" : "");
+  // Transactional emails must always open the public production domain.
+  // Do not use a stale Vercel preview URL or an incorrectly configured public
+  // environment variable for production account verification/reset links.
+  const base = process.env.NODE_ENV === "production"
+    ? "https://www.orthodoxai.app"
+    : (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000");
   const url = new URL(mail.kind === "verify" ? "/verify-email" : "/reset-password", base);
+  if (!["https:", "http:"].includes(url.protocol) || (process.env.NODE_ENV === "production" && url.protocol !== "https:")) {
+    throw new Error("Authentication email URL is not valid.");
+  }
   url.searchParams.set("token", mail.rawToken);
   if (mail.kind === "verify") await sendEmailVerification({ to: mail.to, verifyUrl: url.toString() });
   else await sendPasswordResetEmail({ to: mail.to, resetUrl: url.toString() });
