@@ -10,6 +10,39 @@ const signup = { email: "new@example.test", name: "New User", password: "passwor
 const tokenFrom = mail => new URL(mail.verifyUrl ?? mail.resetUrl).searchParams.get("token");
 const signIn = h => h.request("auth/login", { email: "user@example.test", password: "password123" });
 
+test("production verification and password reset emails always link to canonical OrthodoxAI hostname", async () => {
+  const h = authHarness({ env: { NODE_ENV: "production", NEXT_PUBLIC_APP_URL: "https://obsolete-preview.vercel.app" } });
+  const u = h.addUser();
+  const service = h.load("src/lib/security/auth-service.ts");
+  const verifyMail = await service.issueEmail(u.id, "verify");
+  await service.deliverEmail(verifyMail);
+  const resetMail = await service.issueEmail(u.id, "reset");
+  await service.deliverEmail(resetMail);
+  assert.equal(new URL(h.delivered[0].verifyUrl).origin, "https://www.orthodoxai.app");
+  assert.equal(new URL(h.delivered[0].verifyUrl).pathname, "/verify-email");
+  assert.equal(new URL(h.delivered[1].resetUrl).origin, "https://www.orthodoxai.app");
+  assert.equal(new URL(h.delivered[1].resetUrl).pathname, "/reset-password");
+});
+test("sign-in reports verified state only after correct password and verification", async () => {
+  const h = authHarness(); const user = h.addUser();
+  const first = await signIn(h);
+  assert.equal((await first.json()).user.emailVerified, false);
+  const mail = await h.load("src/lib/security/auth-service.ts").issueEmail(user.id, "verify");
+  await h.load("src/lib/security/auth-service.ts").consumeToken(mail.rawToken);
+  const second = await signIn(h);
+  assert.equal((await second.json()).user.emailVerified, true);
+});
+test("registration and verification UI provide explicit next steps and recovery path", () => {
+  const register = fs.readFileSync("src/components/auth/RegisterForm.tsx", "utf8");
+  const login = fs.readFileSync("src/components/auth/LoginForm.tsx", "utf8");
+  const verify = fs.readFileSync("src/app/verify-email/page.tsx", "utf8");
+  assert.match(register, /Check your email to verify your account/);
+  assert.match(register, /Spam or Junk/);
+  assert.match(login, /emailVerified === false/);
+  assert.match(login, /\/dashboard\?verify=required/);
+  assert.match(verify, /attemptedToken\.current === token/);
+  assert.match(verify, /Sign in to resend/);
+});
 test("integration: registration → mocked verification email → verification → first login → database session", async () => {
   const h = authHarness({ realBcrypt: bcrypt });
   const registered = await h.request("auth/register", signup);
