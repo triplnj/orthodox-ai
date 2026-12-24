@@ -43,7 +43,9 @@ export default function LoginForm() {
       }
 
     const params = new URLSearchParams(window.location.search);
-    const nextUrl = safeLoginPath(params.get("next"));
+    const nextUrl = data.user?.emailVerified === false
+      ? "/dashboard?verify=required"
+      : safeLoginPath(params.get("next"));
 
     router.push(nextUrl);
     router.refresh();
@@ -68,6 +70,10 @@ export default function LoginForm() {
 
         <p className="mt-3 text-sm leading-6 text-gray-600">
           Sign in to continue using OrthodoxAI.
+        </p>
+        <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-950">
+          New account? Check your email (including Spam/Junk) for the <strong>Verify email</strong> link.
+          If it is missing or expired, sign in and use <strong>Account Settings → Resend verification email</strong>.
         </p>
 
         {error && (
