@@ -29,8 +29,8 @@ export async function login(email: string, password: string) {
   });
   // If a reset commits here, its session deletion also invalidates this token.
   await setSessionCookie(result.session.token, result.session.expiresAt);
-  const { id, name, plan } = result.user;
-  return { user: { id, name, plan, email: result.user.email } };
+  const { id, name, plan, emailVerified } = result.user;
+  return { user: { id, name, plan, email: result.user.email, emailVerified: Boolean(emailVerified) } };
 }
 export async function register(email: string, name: string, password: string) {
   // Hash for both cases; never return account state or create a registration session.
