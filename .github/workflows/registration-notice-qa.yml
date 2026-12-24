@@ -1,0 +1,24 @@
+name: Registration notice contrast QA
+on:
+  pull_request:
+    paths:
+      - 'src/components/auth/RegisterForm.tsx'
+      - 'src/app/globals.css'
+      - '.github/workflows/registration-notice-qa.yml'
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Lint registration form
+        run: npx eslint src/components/auth/RegisterForm.tsx
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Build
+        run: npm run build
