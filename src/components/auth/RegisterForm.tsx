@@ -76,9 +76,9 @@ export default function RegisterForm() {
         )}
 
         {message && (
-          <section role="status" aria-label="Next step: verify your email" className="mt-6 rounded-xl border-2 border-[#b58b46] bg-[#fff9eb] p-5 text-gray-950">
+          <section role="status" aria-label="Next step: verify your email" className="verification-next-step mt-6 rounded-xl border-2 p-5">
             <div className="flex items-center gap-3">
-              <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#e9d4a8] text-xl">✉</span>
+              <span aria-hidden="true" className="verification-next-step-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xl">✉</span>
               <h2 className="text-xl font-bold">Check your email to verify your account</h2>
             </div>
             <p className="mt-3 text-sm leading-7">
@@ -90,7 +90,7 @@ export default function RegisterForm() {
               <li>Open the OrthodoxAI verification message and click its link. The link is valid for 24 hours.</li>
               <li>After verifying, sign in to continue.</li>
             </ol>
-            <p className="mt-4 text-xs leading-6 text-gray-600">
+            <p className="verification-next-step-help mt-4 text-xs leading-6">
               No email? Delivery can take a few minutes. If the address is already registered, sign in to request a new link from Account Settings.
             </p>
             <Link href="/login?next=/onboarding" className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg bg-gray-950 px-5 py-3 text-sm font-semibold text-white hover:bg-gray-800">

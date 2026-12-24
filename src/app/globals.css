@@ -259,3 +259,30 @@ html[data-theme="dark"] .site-mobile-nav a[aria-current="page"] {
   background-color: #354152;
   color: #f2eee4;
 }
+
+
+/* Registration success notice: explicitly pair foreground/background in each theme.
+   Generic .text-gray-* dark overrides must never turn this panel white-on-cream. */
+html[data-theme="light"] .verification-next-step,
+.verification-next-step {
+  background-color: #fff8e8;
+  color: #1f2937;
+  border-color: #ac813b;
+}
+html[data-theme="light"] .verification-next-step-icon,
+.verification-next-step-icon {
+  background-color: #eed7a5;
+  color: #293342;
+}
+html[data-theme="light"] .verification-next-step-help,
+.verification-next-step-help { color: #45515f; }
+html[data-theme="dark"] .verification-next-step {
+  background-color: #24313d;
+  color: #f8f2e7;
+  border-color: #d5ad65;
+}
+html[data-theme="dark"] .verification-next-step-icon {
+  background-color: #4a4332;
+  color: #ffe1a3;
+}
+html[data-theme="dark"] .verification-next-step-help { color: #d6d0c2; }
