@@ -213,15 +213,17 @@ function DashboardContent() {
             <h2 className="text-lg font-semibold">Verify your email address</h2>
 
             <p className="mt-2 text-sm leading-6 text-amber-900">
-              Your email address is not verified yet. You can use basic OrthodoxAI
-              features, but email verification is required before upgrading to Pro.
+              Your account is not yet email verified. Check the inbox and Spam/Junk folder
+              for your OrthodoxAI verification link (valid for 24 hours).
+              Some features require a verified email address. If the message is missing
+              or your link has expired, request another one from Account Settings.
             </p>
 
             <Link
               href="/settings"
               className="mt-4 inline-block rounded-lg bg-gray-950 px-5 py-3 text-sm font-semibold text-white hover:bg-gray-800"
             >
-              Verify email
+              Resend verification / Account Settings
             </Link>
           </section>
         )}
