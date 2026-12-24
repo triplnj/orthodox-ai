@@ -1,0 +1,32 @@
+name: Authentication verification QA
+on:
+  pull_request:
+    paths:
+      - 'src/lib/security/auth-service.ts'
+      - 'src/lib/email.ts'
+      - 'src/components/auth/RegisterForm.tsx'
+      - 'src/components/auth/LoginForm.tsx'
+      - 'src/app/verify-email/page.tsx'
+      - 'src/app/dashboard/page.tsx'
+      - 'tests/phase4-auth.test.mjs'
+      - '.github/workflows/auth-verification-qa.yml'
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Authentication regression tests
+        run: node --test tests/phase4-auth.test.mjs
+      - name: Lint changed authentication code
+        run: npx eslint src/lib/security/auth-service.ts src/lib/email.ts src/components/auth/RegisterForm.tsx src/components/auth/LoginForm.tsx src/app/verify-email/page.tsx src/app/dashboard/page.tsx
+      - name: TypeScript
+        run: npx tsc --noEmit
+      - name: Production build
+        run: npm run build
