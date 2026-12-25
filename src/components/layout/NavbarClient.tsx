@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogoutButton } from "@/components/layout/LogoutButton";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { LanguageSwitch, useLanguage, tr } from "@/components/layout/LanguageSwitch";
 
 function SettingsLink({ onClick, compact = false }: { onClick?: () => void; compact?: boolean }) {
   return <Link href="/settings" onClick={onClick} aria-label="Account settings" title="Account settings"
@@ -76,11 +77,12 @@ export function NavbarClient({ user, isPro }: NavbarClientProps) {
   const [isOpen, setIsOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
+  const language = useLanguage();
   const closeMenu = () => setIsOpen(false);
   const active = (href: string) => pathname === href || pathname.startsWith(href + "/");
   const links = (items: typeof primaryNavItems) => items.map(item => <Link key={item.href} href={item.href}
     onClick={closeMenu} aria-current={active(item.href) ? "page" : undefined}
-    className={`rounded-lg px-3 py-3 text-sm font-medium ${active(item.href) ? "bg-gray-100 text-gray-950 underline underline-offset-4" : "text-gray-700 hover:bg-gray-50"}`}>{item.label}</Link>);
+    className={`rounded-lg px-3 py-3 text-sm font-medium ${active(item.href) ? "bg-gray-100 text-gray-950 underline underline-offset-4" : "text-gray-700 hover:bg-gray-50"}`}>{language === "de" ? ({ Dashboard:"Übersicht", Today:"Heute", Chat:"Chat", Prayers:"Gebete", Fasting:"Fasten", Confession:"Beichte", Scripture:"Bibel", Community:"Gemeinschaft", "The Inner Life":"Das innere Leben", Blog:"Blog" } as Record<string,string>)[item.label] ?? item.label : item.label}</Link>);
   return <header className="border-b border-gray-200 bg-white" onKeyDown={event => {
     if (event.key === "Escape" && isOpen) { closeMenu(); toggle.current?.focus(); }
   }}>
@@ -88,14 +90,15 @@ export function NavbarClient({ user, isPro }: NavbarClientProps) {
       <div className="flex min-h-16 flex-wrap items-center justify-between gap-3 py-2">
         <Link href="/" onClick={closeMenu} className="text-lg font-semibold text-gray-950">OrthodoxAI</Link>
         <div className="hidden flex-wrap items-center justify-end gap-3 lg:flex">
+          <LanguageSwitch />
           <ThemeToggle />
-          {user ? <><Link href="/account" className="max-w-48 truncate text-sm text-gray-600">{user.email} | {user.adminAccess ? "Admin" : isPro ? "Pro" : "Free"}</Link><SettingsLink /><LogoutButton /></>
-            : <><Link className="px-3 py-3 text-sm" href="/login">Sign in</Link><Link className="rounded-lg bg-gray-950 px-4 py-3 text-sm text-white" href="/register">Register</Link></>}
-          {!isPro && <Link className="rounded-lg bg-gray-950 px-4 py-3 text-sm text-white" href="/pricing">Full Access</Link>}
-          {user?.adminAccess && <Link href="/admin/community" className="rounded-lg border border-gray-300 px-3 py-3 text-sm font-semibold text-gray-950">Community Admin</Link>}
-          {user?.adminAccess && <Link href="/admin/audio" className="rounded-lg border border-gray-300 px-3 py-3 text-sm font-semibold text-gray-950">Audio Admin</Link>}
+          {user ? <><SettingsLink /><LogoutButton /></>
+            : <><Link className="px-3 py-3 text-sm" href="/login">{tr(language, "Sign in", "Anmelden")}</Link><Link className="rounded-lg bg-gray-950 px-4 py-3 text-sm text-white" href="/register">{tr(language, "Register", "Registrieren")}</Link></>}
+          {!isPro && <Link className="rounded-lg bg-gray-950 px-4 py-3 text-sm text-white" href="/pricing">{tr(language, "Full Access", "Vollzugang")}</Link>}
+          {user?.adminAccess && <Link href="/admin/community" className="rounded-lg border border-gray-300 px-3 py-3 text-sm font-semibold text-gray-950">{tr(language, "Community Admin", "Community-Verwaltung")}</Link>}
+          {user?.adminAccess && <Link href="/admin/audio" className="rounded-lg border border-gray-300 px-3 py-3 text-sm font-semibold text-gray-950">{tr(language, "Audio Admin", "Audio-Verwaltung")}</Link>}
         </div>
-        <div className="ml-auto flex items-center gap-2 lg:hidden"><ThemeToggle />
+        <div className="ml-auto flex items-center gap-2 lg:hidden"><LanguageSwitch compact /><ThemeToggle />
         <button ref={toggle} type="button" aria-expanded={isOpen} aria-controls="mobile-navigation"
           aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
           onClick={() => setIsOpen(current => !current)} className="rounded-lg border border-gray-300 px-3 py-3 text-sm lg:hidden">
@@ -106,7 +109,6 @@ export function NavbarClient({ user, isPro }: NavbarClientProps) {
         <nav aria-label="Primary" className="site-primary-nav flex flex-wrap">{links(primaryNavItems)}</nav>
       </div>
       {<div hidden={!isOpen} id="mobile-navigation" className="border-t border-gray-100 py-3 lg:hidden">
-        {user && <p className="break-words px-3 py-3 text-sm text-gray-600">{user.email} | {user.adminAccess ? "Admin" : isPro ? "Pro" : "Free"}</p>}
         <nav aria-label="Mobile primary" className="site-mobile-nav grid grid-cols-2 gap-1">{links(primaryNavItems)}</nav>
         <div className="mt-3 grid gap-3 border-t border-gray-100 pt-3">
           {user ? <><SettingsLink compact onClick={closeMenu}/><LogoutButton /></> : <><Link href="/login" onClick={closeMenu} className="rounded-lg border px-4 py-3 text-center">Sign in</Link><Link href="/register" onClick={closeMenu} className="rounded-lg bg-gray-950 px-4 py-3 text-center text-white">Register</Link></>}
