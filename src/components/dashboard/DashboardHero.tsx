@@ -22,7 +22,7 @@ const photos = [
   },
 ] as const;
 
-export default function DashboardHero({ language }: { language: Language }) {
+export default function DashboardHero({ language, name }: { language: Language; name?: string | null }) {
   const [selected, setSelected] = useState(0);
   const dayRef = useRef<number | null>(null);
 
@@ -54,7 +54,7 @@ export default function DashboardHero({ language }: { language: Language }) {
       <div className="mx-auto flex min-h-[300px] max-w-7xl flex-col justify-center px-6 py-14 sm:min-h-[345px] sm:px-10">
         <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#ead9b3]">{language === "de" ? "Deine OrthodoxAI-Übersicht" : "Your OrthodoxAI Dashboard"}</p>
         <h1 className="max-w-3xl font-serif text-4xl font-semibold tracking-tight text-[#fff8ed] drop-shadow-lg sm:text-5xl">
-          {language === "de" ? "Willkommen zurück" : "Welcome back"}
+          {language === "de" ? "Willkommen zurück" : "Welcome back"}{name?.trim() ? `, ${name.trim().split(/\s+/)[0]}` : ""}
         </h1>
         <p className="mt-4 max-w-xl text-base leading-7 text-[#f7eee2] drop-shadow-md sm:text-lg">
           {language === "de" ? "Setze deinen täglichen geistlichen Weg in der orthodoxen Tradition fort." : "Continue your daily spiritual journey in the Orthodox tradition."}
