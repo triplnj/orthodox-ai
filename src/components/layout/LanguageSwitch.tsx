@@ -45,8 +45,8 @@ export function LanguageSwitch({ compact = false }: { compact?: boolean }) {
       </button>
       <button type="button" lang="de" aria-label="Auf Deutsch wechseln" title="Deutsch"
         aria-pressed={language === "de"} onClick={() => chooseLanguage("de")}
-        className={`flex h-10 w-10 items-center justify-center rounded-md text-xl transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 ${language === "de" ? "bg-gray-100 ring-2 ring-amber-600" : ""}`}>
-        <span aria-hidden="true">🇩🇪</span>
+        className={`flex h-10 w-10 items-center justify-center rounded-md text-sm font-bold transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 ${language === "de" ? "bg-gray-100 ring-2 ring-amber-600" : ""}`}>
+        <span aria-hidden="true">DE</span>
       </button>
     </div>
   );
