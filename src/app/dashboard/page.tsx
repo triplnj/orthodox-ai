@@ -561,6 +561,8 @@ function DashboardContent() {
 }
 
 export default function DashboardPage() {
+  const language = useLanguage();
+  const t = (english: string) => dashboardText(language, english);
   return (
     <Suspense
       fallback={
