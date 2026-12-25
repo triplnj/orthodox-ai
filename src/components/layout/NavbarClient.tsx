@@ -89,21 +89,21 @@ export function NavbarClient({ user, isPro }: NavbarClientProps) {
     <div className="mx-auto max-w-7xl px-4 sm:px-6">
       <div className="flex min-h-16 flex-wrap items-center justify-between gap-3 py-2">
         <Link href="/" onClick={closeMenu} className="text-lg font-semibold text-gray-950">OrthodoxAI</Link>
-        <div className="hidden flex-wrap items-center justify-end gap-3 lg:flex">
-          <LanguageSwitch />
+        <div className="ml-auto hidden flex-wrap items-center justify-end gap-3 lg:flex">
           <ThemeToggle />
           {user ? <><SettingsLink /><LogoutButton /></>
             : <><Link className="px-3 py-3 text-sm" href="/login">{tr(language, "Sign in", "Anmelden")}</Link><Link className="rounded-lg bg-gray-950 px-4 py-3 text-sm text-white" href="/register">{tr(language, "Register", "Registrieren")}</Link></>}
           {!isPro && <Link className="rounded-lg bg-gray-950 px-4 py-3 text-sm text-white" href="/pricing">{tr(language, "Full Access", "Vollzugang")}</Link>}
           {user?.adminAccess && <Link href="/admin/community" className="rounded-lg border border-gray-300 px-3 py-3 text-sm font-semibold text-gray-950">{tr(language, "Community Admin", "Community-Verwaltung")}</Link>}
           {user?.adminAccess && <Link href="/admin/audio" className="rounded-lg border border-gray-300 px-3 py-3 text-sm font-semibold text-gray-950">{tr(language, "Audio Admin", "Audio-Verwaltung")}</Link>}
+          <LanguageSwitch />
         </div>
-        <div className="ml-auto flex items-center gap-2 lg:hidden"><LanguageSwitch compact /><ThemeToggle />
+        <div className="ml-auto flex items-center gap-2 lg:hidden"><ThemeToggle />
         <button ref={toggle} type="button" aria-expanded={isOpen} aria-controls="mobile-navigation"
           aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
           onClick={() => setIsOpen(current => !current)} className="rounded-lg border border-gray-300 px-3 py-3 text-sm lg:hidden">
           <span aria-hidden="true" className="inline-block space-y-1"><span className="block h-0.5 w-5 bg-current" /><span className="block h-0.5 w-5 bg-current" /><span className="block h-0.5 w-5 bg-current" /></span> Menu
-        </button></div>
+        </button><LanguageSwitch compact /></div>
       </div>
       <div className="hidden border-t border-gray-100 py-2 lg:block">
         <nav aria-label="Primary" className="site-primary-nav flex flex-wrap">{links(primaryNavItems)}</nav>
