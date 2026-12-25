@@ -158,7 +158,7 @@ function DashboardContent() {
     return (
       <main className="min-h-screen bg-gray-950 px-6 py-12 text-white">
         <div className="mx-auto max-w-6xl rounded-2xl border border-white/10 bg-white/5 p-8 shadow-sm">
-          <p role="status" className="text-sm text-gray-200">Loading dashboard...</p>
+          <p role="status" className="text-sm text-gray-200">{t("Loading dashboard...")}</p>
         </div>
       </main>
     );
@@ -168,7 +168,7 @@ function DashboardContent() {
     return (
       <main className="min-h-screen bg-gray-950 px-6 py-12 text-white">
         <section className="mx-auto max-w-3xl rounded-2xl border border-red-300 bg-red-50 p-8 text-red-950">
-          <h1 className="text-2xl font-bold">Dashboard error</h1>
+          <h1 className="text-2xl font-bold">{t("Dashboard error")}</h1>
 
           <ReadError message={error} authenticationRequired={authenticationRequired} retry={() => setLoadAttempt(value => value + 1)} />
 
@@ -176,16 +176,12 @@ function DashboardContent() {
             <Link
               href="/login"
               className="rounded-lg bg-gray-950 px-5 py-3 text-sm font-semibold text-white"
-            >
-              Sign in
-            </Link>
+            >{t("Sign in")}</Link>
 
             <Link
               href="/register"
               className="rounded-lg border border-red-300 bg-white px-5 py-3 text-sm font-semibold text-red-950"
-            >
-              Create account
-            </Link>
+            >{t("Create account")}</Link>
           </div>
         </section>
       </main>
@@ -203,46 +199,40 @@ function DashboardContent() {
       <div className="mx-auto max-w-6xl">
         {verifySent && (
           <section className="mb-8 rounded-2xl border border-green-300 bg-green-50 p-6 text-green-950">
-            <h2 className="text-lg font-semibold">Verification email sent</h2>
+            <h2 className="text-lg font-semibold">{t("Verification email sent")}</h2>
 
             <p className="mt-2 text-sm leading-6 text-green-800">
-              We sent a verification link to your email address. Open your inbox and
-              click the verification link to confirm your OrthodoxAI account.
+              {t("We sent a verification link to your email address. Open your inbox and click the verification link to confirm your OrthodoxAI account.")}
             </p>
           </section>
         )}
 
         {!user.emailVerified && (
           <section className="mb-8 rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-950">
-            <h2 className="text-lg font-semibold">Verify your email address</h2>
+            <h2 className="text-lg font-semibold">{t("Verify your email address")}</h2>
 
             <p className="mt-2 text-sm leading-6 text-amber-900">
-              Your account is not yet email verified. Check the inbox and Spam/Junk folder
-              for your OrthodoxAI verification link (valid for 24 hours).
-              Some features require a verified email address. If the message is missing
-              or your link has expired, request another one from Account Settings.
+              {t("Your account is not yet email verified. Check the inbox and Spam/Junk folder for your OrthodoxAI verification link (valid for 24 hours). Some features require a verified email address. If the message is missing or your link has expired, request another one from Account Settings.")}
             </p>
 
             <Link
               href="/settings"
               className="mt-4 inline-block rounded-lg bg-gray-950 px-5 py-3 text-sm font-semibold text-white hover:bg-gray-800"
-            >
-              Resend verification / Account Settings
-            </Link>
+            >{t("Resend verification / Account Settings")}</Link>
           </section>
         )}
 
         {firstStep && (
           <section aria-labelledby="first-step-heading" className="mb-8 rounded-2xl border border-white/30 bg-white p-6 text-gray-950 shadow-sm sm:p-8">
-            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">YOUR FIRST FIVE MINUTES</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{t("YOUR FIRST FIVE MINUTES")}</p>
             <h2 id="first-step-heading" className="mt-2 text-2xl font-bold">{t(firstStep.title)}</h2>
             <p className="mt-3 max-w-2xl text-sm leading-7 text-gray-700">{t(firstStep.description)}</p>
-            {!user.emailVerified && <p className="mt-3 text-sm text-amber-800">Please verify your email before using the chat or member-only features.</p>}
+            {!user.emailVerified && <p className="mt-3 text-sm text-amber-800">{t("Please verify your email before using the chat or member-only features.")}</p>}
             <div className="mt-5 flex flex-wrap items-center gap-5">
               <Link href={firstStep.href} onClick={() => { if (start) void recordAnalyticsEvent(`first_step_open_${start.replace("-", "_")}`); }} className="inline-block rounded-lg bg-gray-950 px-5 py-3 text-sm font-semibold text-white hover:bg-gray-800">{t(firstStep.action)}</Link>
-              <Link href="/dashboard" className="text-sm font-semibold underline underline-offset-4">Explore dashboard instead</Link>
+              <Link href="/dashboard" className="text-sm font-semibold underline underline-offset-4">{t("Explore dashboard instead")}</Link>
             </div>
-            <p className="mt-4 text-xs text-gray-500">No purchase is required to begin. Try one small step today.</p>
+            <p className="mt-4 text-xs text-gray-500">{t("No purchase is required to begin. Try one small step today.")}</p>
             <div className="mt-5"><DailyReminderPreference compact /></div>
           </section>
         )}
@@ -255,7 +245,7 @@ function DashboardContent() {
             { label: t("Journal"), value: String(stats.journalCount), subtitle: t("Your private reflections"), symbol: "bookmark" },
             { label: t("Available"), value: String(stats.remainingQuestions), subtitle: t("Questions remaining"), symbol: "activity" },
           ].map(stat => (
-            <div key={t(stat.label)} className="flex items-center gap-4 rounded-2xl border border-[#34475a] bg-[#152330] p-5 text-[#f8f4eb] shadow-xl">
+            <div key={stat.symbol} className="flex items-center gap-4 rounded-2xl border border-[#34475a] bg-[#152330] p-5 text-[#f8f4eb] shadow-xl">
               <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#34455b]/70 text-[#f6d18b]" aria-hidden="true">
                 {stat.symbol === "chat" ? (
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-7 w-7"><path d="M20 11.5c0 4.2-3.6 7.5-8 7.5-1 0-2-.2-2.9-.5L4 20l1.5-4C4.6 14.7 4 13.2 4 11.5 4 7.4 7.6 4 12 4s8 3.4 8 7.5Z"/><path d="M8 12h.1M12 12h.1M16 12h.1"/></svg>
@@ -289,7 +279,7 @@ function DashboardContent() {
               <p className="mt-4 max-w-lg text-base leading-7 text-[#f2eae0]">{t(dailyRhythm.subtitle)}</p>
             </div>
             <Link href="/today#prologue-reflection" className="mt-8 inline-flex w-fit items-center gap-3 rounded-xl bg-[#ebc477] px-6 py-3 text-sm font-semibold text-[#101923] hover:bg-[#ffe0a0]">
-              Open Today’s Prologue Reflection <span aria-hidden="true">→</span>
+              {t("Open Today’s Prologue Reflection")} <span aria-hidden="true">→</span>
             </Link>
           </article>
 
@@ -297,9 +287,7 @@ function DashboardContent() {
             <h2 className="flex items-center gap-3 font-serif text-2xl font-semibold">
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-7 w-7 text-[#eac47e]">
                 <path d="m12 3 9 5-9 5-9-5 9-5Zm-9 10 9 5 9-5M3 18l9 4 9-4" />
-              </svg>
-              Continue Learning
-            </h2>
+              </svg>{t("Continue Learning")}</h2>
             <div className="mt-5 divide-y divide-[#34475a] border-t border-[#34475a]">
               {[
                 { title: "The Church Fathers", subtitle: "Meet the Fathers and explore their works", href: "/church-fathers" },
@@ -322,7 +310,7 @@ function DashboardContent() {
         <section className="mt-7 rounded-2xl border border-[#34475a] bg-[#152330] p-6 text-[#f8f4eb]">
           <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#d1bb8d]">Current plan</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#d1bb8d]">{t("Current plan")}</p>
               <h2 className="mt-2 font-serif text-2xl font-semibold">{t(user.adminAccess ? "Administrator · Full Access" : isPro ? "Full Access" : "Free")}</h2>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-[#cbd5e0]">
                 {user.adminAccess
@@ -333,41 +321,29 @@ function DashboardContent() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              {user.adminAccess ? <Link href="/admin/analytics" className="rounded-lg border border-white/30 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">Admin analytics</Link> :
+              {user.adminAccess ? <Link href="/admin/analytics" className="rounded-lg border border-white/30 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">{t("Admin analytics")}</Link> :
                 isPro ? <CustomerPortalButton paddleSandbox={user.id === "qa_patristic_20261109"} paddleLive={user.billingProvider === "PADDLE"} /> : <CheckoutButton />}
-              <Link href="/pricing" className="rounded-lg border border-white/30 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">Pricing</Link>
+              <Link href="/pricing" className="rounded-lg border border-white/30 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">{t("Pricing")}</Link>
             </div>
           </div>
         </section>
         <section aria-labelledby="explore-fathers-heading" className="mt-10 rounded-2xl border border-amber-200/30 bg-white p-6 text-gray-950 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">
-            Explore OrthodoxAI
-          </p>
-          <h2 id="explore-fathers-heading" className="mt-2 text-2xl font-semibold">
-            Discover the Church Fathers
-          </h2>
+          <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">{t("Explore OrthodoxAI")}</p>
+          <h2 id="explore-fathers-heading" className="mt-2 text-2xl font-semibold">{t("Discover the Church Fathers")}</h2>
           <p className="mt-3 max-w-3xl text-sm leading-6 text-gray-700">
-            Explore the teachings of the Church Fathers and ask questions about
-            prayer, repentance, and Orthodox spiritual life. Where sources are
-            available, review their references and verify them for yourself.
+            {t("Explore the teachings of the Church Fathers and ask questions about prayer, repentance, and Orthodox spiritual life. Where sources are available, review their references and verify them for yourself.")}
           </p>
-          <p className="mt-3 text-sm text-gray-600">
-            Try asking: What does St. Maximus the Confessor teach about the passions?
-          </p>
+          <p className="mt-3 text-sm text-gray-600">{t("Try asking: What does St. Maximus the Confessor teach about the passions?")}</p>
           <Link
             href="/chat"
             className="mt-5 inline-block rounded-lg bg-gray-950 px-5 py-3 text-sm font-semibold text-white hover:bg-gray-800"
-          >
-            Explore patristic teaching
-          </Link>
+          >{t("Explore patristic teaching")}</Link>
         </section>
 
         <section className="mt-10 rounded-2xl border border-gray-200 bg-white p-6 text-gray-950 shadow-sm">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-wide text-gray-500">
-                Daily rhythm
-              </p>
+              <p className="text-sm font-semibold uppercase tracking-wide text-gray-500">{t("Daily rhythm")}</p>
 
               <h2 className="mt-2 text-2xl font-semibold">
                 {t(dailyRhythm.title)}
@@ -380,12 +356,12 @@ function DashboardContent() {
 
             <div className="rounded-xl bg-gray-50 px-4 py-3 text-sm text-gray-700">
               <p>
-                <span className="font-semibold text-gray-950">Time:</span>{" "}
+                <span className="font-semibold text-gray-950">{t("Time:")}</span>{" "}
                 {t(dailyRhythm.time)}
               </p>
 
               <p className="mt-1">
-                <span className="font-semibold text-gray-950">Level:</span>{" "}
+                <span className="font-semibold text-gray-950">{t("Level:")}</span>{" "}
                 {t(dailyRhythm.level)}
               </p>
             </div>
@@ -413,9 +389,7 @@ function DashboardContent() {
           </div>
 
           <div className="mt-6 rounded-xl border border-gray-100 bg-gray-50 p-5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-              Journal question
-            </p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{t("Journal question")}</p>
 
             <p className="mt-2 text-sm font-medium leading-6 text-gray-950">
               {t(dailyRhythm.journalQuestion)}
@@ -424,40 +398,31 @@ function DashboardContent() {
             <Link
               href="/journal"
               className="mt-4 inline-block rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-800 hover:border-gray-950"
-            >
-              Open journal
-            </Link>
+            >{t("Open journal")}</Link>
           </div>
         </section>
 
         <section className="mt-10 rounded-2xl border border-gray-200 bg-white p-6 text-gray-950 shadow-sm">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-wide text-gray-500">
-                Your rhythm
-              </p>
+              <p className="text-sm font-semibold uppercase tracking-wide text-gray-500">{t("Your rhythm")}</p>
 
-              <h2 className="mt-2 text-2xl font-semibold">Personal setup</h2>
+              <h2 className="mt-2 text-2xl font-semibold">{t("Personal setup")}</h2>
 
               <p className="mt-3 text-sm leading-6 text-gray-600">
-                These preferences help OrthodoxAI shape your prayer, Scripture,
-                fasting, and reflection tools.
+                {t("These preferences help OrthodoxAI shape your prayer, Scripture, fasting, and reflection tools.")}
               </p>
             </div>
 
             <Link
               href="/onboarding"
               className="rounded-lg border border-gray-300 bg-white px-5 py-3 text-center text-sm font-semibold text-gray-800 hover:border-gray-950"
-            >
-              Update setup
-            </Link>
+            >{t("Update setup")}</Link>
           </div>
 
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             <div className="rounded-xl bg-gray-50 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                Goal
-              </p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{t("Goal")}</p>
 
               <p className="mt-2 text-sm font-medium text-gray-950">
                 {t(user.spiritualGoal ?? "Not set")}
@@ -465,9 +430,7 @@ function DashboardContent() {
             </div>
 
             <div className="rounded-xl bg-gray-50 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                Experience
-              </p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{t("Experience")}</p>
 
               <p className="mt-2 text-sm font-medium text-gray-950">
                 {t(user.experienceLevel ?? "Not set")}
@@ -475,9 +438,7 @@ function DashboardContent() {
             </div>
 
             <div className="rounded-xl bg-gray-50 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                Daily time
-              </p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{t("Daily time")}</p>
 
               <p className="mt-2 text-sm font-medium text-gray-950">
                 {t(user.dailyTime ?? "Not set")}
@@ -489,21 +450,15 @@ function DashboardContent() {
         <section className="mt-12">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h2 className="text-2xl font-semibold text-white">
-                Quick actions
-              </h2>
+              <h2 className="text-2xl font-semibold text-white">{t("Quick actions")}</h2>
 
-              <p className="mt-2 text-sm leading-6 text-gray-200">
-                Continue with the main OrthodoxAI tools.
-              </p>
+              <p className="mt-2 text-sm leading-6 text-gray-200">{t("Continue with the main OrthodoxAI tools.")}</p>
             </div>
 
             <Link
               href="/pro"
               className="text-sm font-semibold text-white hover:underline"
-            >
-              View Pro tools
-            </Link>
+            >{t("View Pro tools")}</Link>
           </div>
 
           <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -526,23 +481,17 @@ function DashboardContent() {
         <section className="mt-12 grid gap-8 lg:grid-cols-2">
           <div>
             <div className="flex items-center justify-between gap-4">
-              <h2 className="text-2xl font-semibold text-white">
-                Recent conversations
-              </h2>
+              <h2 className="text-2xl font-semibold text-white">{t("Recent conversations")}</h2>
 
               <Link
                 href="/history"
                 className="text-sm font-semibold text-white hover:underline"
-              >
-                View all
-              </Link>
+              >{t("View all")}</Link>
             </div>
 
             <div className="mt-5 space-y-4">
               {recentMessages.length === 0 && (
-                <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-sm text-gray-200 shadow-sm">
-                  No conversations yet.
-                </div>
+                <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-sm text-gray-200 shadow-sm">{t("No conversations yet.")}</div>
               )}
 
               {recentMessages.map((message) => (
@@ -568,23 +517,17 @@ function DashboardContent() {
 
           <div>
             <div className="flex items-center justify-between gap-4">
-              <h2 className="text-2xl font-semibold text-white">
-                Recent journal entries
-              </h2>
+              <h2 className="text-2xl font-semibold text-white">{t("Recent journal entries")}</h2>
 
               <Link
                 href="/journal"
                 className="text-sm font-semibold text-white hover:underline"
-              >
-                Open journal
-              </Link>
+              >{t("Open journal")}</Link>
             </div>
 
             <div className="mt-5 space-y-4">
               {recentJournalEntries.length === 0 && (
-                <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-sm text-gray-200 shadow-sm">
-                  No journal entries yet.
-                </div>
+                <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-sm text-gray-200 shadow-sm">{t("No journal entries yet.")}</div>
               )}
 
               {recentJournalEntries.map((entry) => (
@@ -610,7 +553,7 @@ function DashboardContent() {
         </section>
 
         <p className="mt-10 text-xs leading-5 text-gray-300">
-          {productCopy.disclaimer}
+          {language === "de" ? "OrthodoxAI dient der Bildung und Orientierung. Es ersetzt weder die Kirche noch einen Priester, Beichte, Seelsorge, medizinische oder psychologische Beratung oder Notfalldienste." : productCopy.disclaimer}
         </p>
       </div>
     </main>
@@ -622,9 +565,7 @@ export default function DashboardPage() {
     <Suspense
       fallback={
         <main className="min-h-screen bg-gray-950 px-6 py-12 text-white">
-          <p role="status" className="mx-auto max-w-6xl text-sm text-gray-200">
-            Loading dashboard...
-          </p>
+          <p role="status" className="mx-auto max-w-6xl text-sm text-gray-200">{t("Loading dashboard...")}</p>
         </main>
       }
     >
