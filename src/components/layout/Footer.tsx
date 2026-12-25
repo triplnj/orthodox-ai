@@ -12,7 +12,7 @@ export function Footer() {
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-8 text-sm text-gray-500 md:flex-row md:items-center md:justify-between">
         <div>
           <p className="font-medium text-gray-700">
-            © {year} {productCopy.brandName}. {tr(language,"All rights reserved by","Alle Rechte vorbehalten bei")}
+            © {year} {productCopy.brandName}. {tr(language,"All rights reserved by","Alle Rechte vorbehalten bei")}{" "}
             Богоискатељ.
           </p>
 
