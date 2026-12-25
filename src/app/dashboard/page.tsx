@@ -11,6 +11,8 @@ import { productCopy } from "@/lib/productCopy";
 import { recordAnalyticsEvent } from "@/components/analytics/ActivityTracker";
 import { DailyReminderPreference } from "@/components/settings/DailyReminderPreference";
 import DashboardHero from "@/components/dashboard/DashboardHero";
+import { useLanguage } from "@/components/layout/LanguageSwitch";
+import { dashboardText } from "@/lib/i18n/dashboard-de";
 
 type DashboardData = {
   user: {
@@ -112,6 +114,8 @@ const firstStepOptions = {
 } as const;
 
 function DashboardContent() {
+  const language = useLanguage();
+  const t = (english: string) => dashboardText(language, english);
   const searchParams = useSearchParams();
   const verifySent = searchParams.get("verify") === "sent";
   const start = searchParams.get("start");
@@ -231,27 +235,27 @@ function DashboardContent() {
         {firstStep && (
           <section aria-labelledby="first-step-heading" className="mb-8 rounded-2xl border border-white/30 bg-white p-6 text-gray-950 shadow-sm sm:p-8">
             <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">YOUR FIRST FIVE MINUTES</p>
-            <h2 id="first-step-heading" className="mt-2 text-2xl font-bold">{firstStep.title}</h2>
-            <p className="mt-3 max-w-2xl text-sm leading-7 text-gray-700">{firstStep.description}</p>
+            <h2 id="first-step-heading" className="mt-2 text-2xl font-bold">{t(firstStep.title)}</h2>
+            <p className="mt-3 max-w-2xl text-sm leading-7 text-gray-700">{t(firstStep.description)}</p>
             {!user.emailVerified && <p className="mt-3 text-sm text-amber-800">Please verify your email before using the chat or member-only features.</p>}
             <div className="mt-5 flex flex-wrap items-center gap-5">
-              <Link href={firstStep.href} onClick={() => { if (start) void recordAnalyticsEvent(`first_step_open_${start.replace("-", "_")}`); }} className="inline-block rounded-lg bg-gray-950 px-5 py-3 text-sm font-semibold text-white hover:bg-gray-800">{firstStep.action}</Link>
+              <Link href={firstStep.href} onClick={() => { if (start) void recordAnalyticsEvent(`first_step_open_${start.replace("-", "_")}`); }} className="inline-block rounded-lg bg-gray-950 px-5 py-3 text-sm font-semibold text-white hover:bg-gray-800">{t(firstStep.action)}</Link>
               <Link href="/dashboard" className="text-sm font-semibold underline underline-offset-4">Explore dashboard instead</Link>
             </div>
             <p className="mt-4 text-xs text-gray-500">No purchase is required to begin. Try one small step today.</p>
             <div className="mt-5"><DailyReminderPreference compact /></div>
           </section>
         )}
-        <DashboardHero name={user.name} />
+        <DashboardHero language={language} />
 
         <div className="relative z-10 -mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[
-            { label: "Chat messages", value: String(stats.chatCount), subtitle: "Your message history", symbol: "chat" },
-            { label: isPro ? "Today" : "Free questions", value: isPro ? String(stats.todayChatUsage) : `${stats.todayChatUsage} / ${stats.freeDailyChatLimit}`, subtitle: isPro ? "Questions used today" : "Used from your one-time allowance", symbol: "book" },
-            { label: "Journal", value: String(stats.journalCount), subtitle: "Your private reflections", symbol: "bookmark" },
-            { label: "Available", value: String(stats.remainingQuestions), subtitle: "Questions remaining", symbol: "activity" },
+            { label: t("Chat messages"), value: String(stats.chatCount), subtitle: t("Your message history"), symbol: "chat" },
+            { label: isPro ? t("Today") : t("Free questions"), value: isPro ? String(stats.todayChatUsage) : `${stats.todayChatUsage} / ${stats.freeDailyChatLimit}`, subtitle: isPro ? t("Questions used today") : t("Used from your one-time allowance"), symbol: "book" },
+            { label: t("Journal"), value: String(stats.journalCount), subtitle: t("Your private reflections"), symbol: "bookmark" },
+            { label: t("Available"), value: String(stats.remainingQuestions), subtitle: t("Questions remaining"), symbol: "activity" },
           ].map(stat => (
-            <div key={stat.label} className="flex items-center gap-4 rounded-2xl border border-[#34475a] bg-[#152330] p-5 text-[#f8f4eb] shadow-xl">
+            <div key={t(stat.label)} className="flex items-center gap-4 rounded-2xl border border-[#34475a] bg-[#152330] p-5 text-[#f8f4eb] shadow-xl">
               <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#34455b]/70 text-[#f6d18b]" aria-hidden="true">
                 {stat.symbol === "chat" ? (
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-7 w-7"><path d="M20 11.5c0 4.2-3.6 7.5-8 7.5-1 0-2-.2-2.9-.5L4 20l1.5-4C4.6 14.7 4 13.2 4 11.5 4 7.4 7.6 4 12 4s8 3.4 8 7.5Z"/><path d="M8 12h.1M12 12h.1M16 12h.1"/></svg>
@@ -264,9 +268,9 @@ function DashboardContent() {
                 )}
               </span>
               <div className="min-w-0">
-                <p className="text-sm font-medium text-[#eee5d7]">{stat.label}</p>
+                <p className="text-sm font-medium text-[#eee5d7]">{t(stat.label)}</p>
                 <p className="mt-1 text-2xl font-semibold tabular-nums">{stat.value}</p>
-                <p className="mt-1 text-xs leading-5 text-[#c8d3df]">{stat.subtitle}</p>
+                <p className="mt-1 text-xs leading-5 text-[#c8d3df]">{t(stat.subtitle)}</p>
               </div>
             </div>
           ))}
@@ -281,8 +285,8 @@ function DashboardContent() {
               <p className="flex items-center gap-2 font-serif text-2xl font-semibold">
                 <span aria-hidden="true" className="text-[#f0c675]">✦</span> OrthodoxAI Today
               </p>
-              <h2 className="mt-7 max-w-lg font-serif text-3xl font-bold sm:text-4xl">{dailyRhythm.title}</h2>
-              <p className="mt-4 max-w-lg text-base leading-7 text-[#f2eae0]">{dailyRhythm.subtitle}</p>
+              <h2 className="mt-7 max-w-lg font-serif text-3xl font-bold sm:text-4xl">{t(dailyRhythm.title)}</h2>
+              <p className="mt-4 max-w-lg text-base leading-7 text-[#f2eae0]">{t(dailyRhythm.subtitle)}</p>
             </div>
             <Link href="/today#prologue-reflection" className="mt-8 inline-flex w-fit items-center gap-3 rounded-xl bg-[#ebc477] px-6 py-3 text-sm font-semibold text-[#101923] hover:bg-[#ffe0a0]">
               Open Today’s Prologue Reflection <span aria-hidden="true">→</span>
@@ -305,8 +309,8 @@ function DashboardContent() {
                 <Link key={item.href} href={item.href} className="group flex items-center gap-4 py-4 text-[#fffaf1] hover:text-[#f5d38f]">
                   <span className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-[#72573a] bg-[#372b27]"><Image src="/spas.png" alt="" width={56} height={56} className="h-full w-full object-cover" /></span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-semibold leading-6">{item.title}</span>
-                    <span className="mt-1 block text-xs leading-5 text-[#b9c7d5]">{item.subtitle}</span>
+                    <span className="block font-semibold leading-6">{t(item.title)}</span>
+                    <span className="mt-1 block text-xs leading-5 text-[#b9c7d5]">{t(item.subtitle)}</span>
                   </span>
                   <span aria-hidden="true" className="text-2xl text-[#b7c8d8] group-hover:translate-x-1 group-hover:text-[#f5d38f]">›</span>
                 </Link>
@@ -319,13 +323,13 @@ function DashboardContent() {
           <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-[#d1bb8d]">Current plan</p>
-              <h2 className="mt-2 font-serif text-2xl font-semibold">{user.adminAccess ? "Administrator · Full Access" : isPro ? "Full Access" : "Free"}</h2>
+              <h2 className="mt-2 font-serif text-2xl font-semibold">{t(user.adminAccess ? "Administrator · Full Access" : isPro ? "Full Access" : "Free")}</h2>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-[#cbd5e0]">
                 {user.adminAccess
-                  ? "Administrator access is active. All OrthodoxAI tools are available."
+                  ? t("Administrator access is active. All OrthodoxAI tools are available.")
                   : isPro
-                    ? "Your paid subscription is active. Manage your membership or continue learning."
-                    : `You have ${stats.remainingFreeQuestions} of your ${stats.freeDailyChatLimit} one-time free questions remaining.`}
+                    ? t("Your paid subscription is active. Manage your membership or continue learning.")
+                    : language === "de" ? `Dir bleiben ${stats.remainingFreeQuestions} von ${stats.freeDailyChatLimit} einmaligen Gratisfragen.` : `You have ${stats.remainingFreeQuestions} of your ${stats.freeDailyChatLimit} one-time free questions remaining.`}
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -366,23 +370,23 @@ function DashboardContent() {
               </p>
 
               <h2 className="mt-2 text-2xl font-semibold">
-                {dailyRhythm.title}
+                {t(dailyRhythm.title)}
               </h2>
 
               <p className="mt-3 text-sm leading-6 text-gray-600">
-                {dailyRhythm.subtitle}
+                {t(dailyRhythm.subtitle)}
               </p>
             </div>
 
             <div className="rounded-xl bg-gray-50 px-4 py-3 text-sm text-gray-700">
               <p>
                 <span className="font-semibold text-gray-950">Time:</span>{" "}
-                {dailyRhythm.time}
+                {t(dailyRhythm.time)}
               </p>
 
               <p className="mt-1">
                 <span className="font-semibold text-gray-950">Level:</span>{" "}
-                {dailyRhythm.level}
+                {t(dailyRhythm.level)}
               </p>
             </div>
           </div>
@@ -390,19 +394,19 @@ function DashboardContent() {
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {dailyRhythm.steps.map((step, index) => (
               <article
-                key={`${step.title}-${index}`}
+                key={`${t(step.title)}-${index}`}
                 className="rounded-xl border border-gray-100 bg-gray-50 p-5"
               >
                 <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                  Step {index + 1}
+                  {t("Step")} {index + 1}
                 </p>
 
                 <h3 className="mt-2 font-semibold text-gray-950">
-                  {step.title}
+                  {t(step.title)}
                 </h3>
 
                 <p className="mt-3 text-sm leading-6 text-gray-600">
-                  {step.description}
+                  {t(step.description)}
                 </p>
               </article>
             ))}
@@ -414,7 +418,7 @@ function DashboardContent() {
             </p>
 
             <p className="mt-2 text-sm font-medium leading-6 text-gray-950">
-              {dailyRhythm.journalQuestion}
+              {t(dailyRhythm.journalQuestion)}
             </p>
 
             <Link
@@ -456,7 +460,7 @@ function DashboardContent() {
               </p>
 
               <p className="mt-2 text-sm font-medium text-gray-950">
-                {user.spiritualGoal ?? "Not set"}
+                {t(user.spiritualGoal ?? "Not set")}
               </p>
             </div>
 
@@ -466,7 +470,7 @@ function DashboardContent() {
               </p>
 
               <p className="mt-2 text-sm font-medium text-gray-950">
-                {user.experienceLevel ?? "Not set"}
+                {t(user.experienceLevel ?? "Not set")}
               </p>
             </div>
 
@@ -476,7 +480,7 @@ function DashboardContent() {
               </p>
 
               <p className="mt-2 text-sm font-medium text-gray-950">
-                {user.dailyTime ?? "Not set"}
+                {t(user.dailyTime ?? "Not set")}
               </p>
             </div>
           </div>
@@ -509,10 +513,10 @@ function DashboardContent() {
                 href={action.href}
                 className="rounded-2xl border border-gray-200 bg-white p-6 text-gray-950 shadow-sm hover:border-gray-400"
               >
-                <h3 className="font-semibold">{action.title}</h3>
+                <h3 className="font-semibold">{t(action.title)}</h3>
 
                 <p className="mt-3 text-sm leading-6 text-gray-600">
-                  {action.description}
+                  {t(action.description)}
                 </p>
               </Link>
             ))}
@@ -547,7 +551,7 @@ function DashboardContent() {
                   className="rounded-2xl border border-gray-200 bg-white p-5 text-gray-950 shadow-sm"
                 >
                   <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    {message.role} · {message.category ?? "general"}
+                    {message.role} · {t(message.category ?? "general")}
                   </p>
 
                   <p className="mt-3 line-clamp-4 whitespace-pre-wrap break-words text-sm leading-6 text-gray-700">
@@ -555,7 +559,7 @@ function DashboardContent() {
                   </p>
 
                   <p className="mt-3 text-xs text-gray-500">
-                    {new Date(message.createdAt).toLocaleString()}
+                    {new Date(message.createdAt).toLocaleString(language === "de" ? "de-DE" : "en-US")}
                   </p>
                 </article>
               ))}
@@ -589,7 +593,7 @@ function DashboardContent() {
                   className="rounded-2xl border border-gray-200 bg-white p-5 text-gray-950 shadow-sm"
                 >
                   <h3 className="font-semibold">
-                    {entry.title ?? "Untitled reflection"}
+                    {entry.title ?? t("Untitled reflection")}
                   </h3>
 
                   <p className="mt-3 line-clamp-4 whitespace-pre-wrap break-words text-sm leading-6 text-gray-700">
@@ -597,7 +601,7 @@ function DashboardContent() {
                   </p>
 
                   <p className="mt-3 text-xs text-gray-500">
-                    {new Date(entry.createdAt).toLocaleString()}
+                    {new Date(entry.createdAt).toLocaleString(language === "de" ? "de-DE" : "en-US")}
                   </p>
                 </article>
               ))}
