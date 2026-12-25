@@ -40,8 +40,8 @@ export function LanguageSwitch({ compact = false }: { compact?: boolean }) {
     <div role="group" aria-label="Language / Sprache" className={`flex shrink-0 items-center gap-1 ${compact ? "" : "rounded-lg border border-gray-200 p-1"}`}>
       <button type="button" lang="en" aria-label="Switch to English" title="English"
         aria-pressed={language === "en"} onClick={() => chooseLanguage("en")}
-        className={`flex h-10 w-10 items-center justify-center rounded-md text-xl transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 ${language === "en" ? "bg-gray-100 ring-2 ring-amber-600" : ""}`}>
-        <span aria-hidden="true">🇬🇧</span>
+        className={`flex h-10 w-10 items-center justify-center rounded-md text-sm font-bold transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 ${language === "en" ? "bg-gray-100 ring-2 ring-amber-600" : ""}`}>
+        <span aria-hidden="true">EN</span>
       </button>
       <button type="button" lang="de" aria-label="Auf Deutsch wechseln" title="Deutsch"
         aria-pressed={language === "de"} onClick={() => chooseLanguage("de")}
