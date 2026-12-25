@@ -236,7 +236,7 @@ function DashboardContent() {
             <div className="mt-5"><DailyReminderPreference compact /></div>
           </section>
         )}
-        <DashboardHero language={language} />
+        <DashboardHero language={language} name={user.name} />
 
         <div className="relative z-10 -mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[
