@@ -1,3 +1,6 @@
+"use client";
+import { useLanguage } from "@/components/layout/LanguageSwitch";
+import HomeGerman from "@/components/home/HomeGerman";
 import { FULL_ACCESS_DAILY_CHAT_LIMIT } from "@/lib/features";
 import Link from "next/link";
 import { productCopy } from "@/lib/productCopy";
@@ -71,6 +74,8 @@ const proFeatures = [
 ];
 
 export default function HomePage() {
+  const language = useLanguage();
+  if (language === "de") return <HomeGerman />;
   return (
     <main>
       <HeroBackgroundSlider>
